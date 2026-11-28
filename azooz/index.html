@@ -114,7 +114,46 @@ label.btn{display:inline-block}
 .micbtn.on{animation:pulse2 1s infinite}
 @keyframes pulse2{50%{transform:scale(1.08)}}
 .wd{display:inline-block;padding:0 6px;border-radius:10px}
-.wd.ok{background:#d9f5e3;color:#14703b}.wd.no{background:#ffe0dc;color:#b3261e}
+.wd.ok{background:#d9f5e3;color:#14703b}.wd.no{background:#fff1c9;color:#8a5a00;border-bottom:3px dotted #f2b632}
+.soft{background:#fff6d6;border-color:var(--gold)}
+.coach{text-align:center;background:#eaf6ff;border:3px dashed var(--sky);border-radius:20px;padding:14px;margin:8px 0}.sheikh{font-size:54px;animation:pulse2 1.2s infinite}
+.ban img{animation:kb 26s ease-in-out infinite alternate;transform-origin:50% 60%}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.14) translate(-2.5%,-2%)}}
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fx i{position:absolute;font-style:normal;line-height:1}
+.cl{left:0;animation:drift linear infinite;opacity:.92;filter:drop-shadow(0 4px 3px rgba(0,0,0,.12))}
+@keyframes drift{from{transform:translateX(-25vw)}to{transform:translateX(120vw)}}
+.bd{left:0;animation:fly linear infinite}
+@keyframes fly{0%{transform:translate(-15vw,0)}25%{transform:translate(25vw,-22px)}50%{transform:translate(55vw,8px)}75%{transform:translate(85vw,-20px)}100%{transform:translate(120vw,0)}}
+.bf{animation:wander ease-in-out infinite}
+@keyframes wander{0%,100%{transform:translate(0,0) rotate(-8deg)}25%{transform:translate(40px,-26px) rotate(10deg)}50%{transform:translate(-10px,-48px) rotate(-6deg)}75%{transform:translate(-44px,-18px) rotate(8deg)}}
+.lf{top:-8%;animation:leaf linear infinite}
+@keyframes leaf{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(26px,90px) rotate(160deg)}100%{transform:translate(-10px,200px) rotate(320deg);opacity:.2}}
+.ff{animation:twk ease-in-out infinite}.st{animation:twk ease-in-out infinite}
+@keyframes twk{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.25)}}
+.sun,.moon{right:8%;top:7%;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle,#fff7b8 30%,rgba(255,222,110,0) 70%);animation:glow 4s ease-in-out infinite alternate}
+.sun.big{width:110px;height:110px;left:14%;right:auto;top:30%}
+.moon{background:radial-gradient(circle,#fffbe0 35%,rgba(200,215,255,0) 72%)}
+@keyframes glow{from{transform:scale(.85);opacity:.7}to{transform:scale(1.2);opacity:1}}
+.shoot{left:100%;animation:shoot 7s ease-in infinite}
+@keyframes shoot{0%,70%{transform:translate(0,0);opacity:0}72%{opacity:1}100%{transform:translate(-120vw,60vw);opacity:0}}
+.dc{position:absolute;font-style:normal;line-height:1;z-index:0;opacity:.85;transform-origin:50% 100%;animation:sway 3.2s ease-in-out infinite alternate;pointer-events:none}
+@keyframes sway{from{transform:rotate(-6deg) translateY(0)}to{transform:rotate(6deg) translateY(-6px)}}
+.pth path.d{animation:march 1.4s linear infinite}
+@keyframes march{to{stroke-dashoffset:-26}}
+.node{z-index:1}.node .c{position:relative}
+.node.done .c{animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{0%,100%{filter:none}50%{filter:brightness(1.18) drop-shadow(0 0 6px #ffd45a)}}
+.orb{position:absolute;left:50%;top:29px;width:0;height:0;animation:spin 3s linear infinite;pointer-events:none}
+.orb::after{content:'✨';position:absolute;left:36px;top:-10px;font-size:18px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.avatar img{animation:wave 5s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes wave{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-8deg)}91%{transform:rotate(8deg)}96%{transform:rotate(-4deg)}}
+.heroav{animation:bob2 2.4s ease-in-out infinite alternate;cursor:pointer}
+@keyframes bob2{to{transform:translateY(-7px) rotate(2deg)}}
+.heroav.jump{animation:jmp .7s ease-out}
+@keyframes jmp{30%{transform:translateY(-34px) scale(1.08) rotate(-6deg)}60%{transform:translateY(0) scale(.96)}80%{transform:translateY(-10px)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.fx,.dc,.orb{display:none}.ban img,.pth path.d,.avatar img,.heroav,.node.done .c{animation:none}}
 a.btn{display:inline-block;text-decoration:none}
 </style>
 </head>
@@ -134,7 +173,7 @@ const today = () => new Date().toLocaleDateString('en-CA');
 const KEY = 'azooz-quran-v1';
 function defaults() {
   return { name:'عزوز', pin:'1234', pts:0, ay:{}, done:{}, sound:true, streak:0, last:'',
-    every:30, gd:0, openAll:false, thr:60, voice:true, cheer:{}, avId:0,
+    every:30, gd:0, openAll:false, thr:60, voice:true, cheer:{}, cheerK:{}, rec:'husary', avId:0,
     daily:{date:'', once:{}}, log:[] };
 }
 let S = (function () {
@@ -217,7 +256,7 @@ function addPts(n, reason, o = {}) {
   S.log = S.log.slice(0, 40);
   if (n > 0 && Math.floor(S.pts / S.every) > Math.floor(before / S.every)) pendingReward = true;
   save(); updateChip();
-  if (n > 0) { toast('+' + nf(n) + ' ⭐ ' + reason); beep(OK); if (!o.noCheer) cheer(level() !== lv0 ? 'مستواك يتقدّم يا بطل!' : null); }
+  if (n > 0) { toast('+' + nf(n) + ' ⭐ ' + reason); beep(OK); if (!o.noCheer) cheer(level() !== lv0 ? 'مستواك بيعلى يا بطل!' : null); }
   return n;
 }
 function celebrate(emoji, title, sub) {
@@ -326,12 +365,18 @@ function parentView() {
   <div class="card"><h3>الإعدادات</h3><div class="row2" style="margin-top:8px"><input type="text" id="pname" value="${esc(S.name)}" placeholder="الاسم"><input type="text" id="ppin" value="${esc(S.pin)}" placeholder="الرقم السري" style="width:110px" inputmode="numeric"></div>
   <div class="row2"><label style="flex:1">كل كم نقطة هدية؟</label><input type="number" id="pevery" value="${S.every}" style="width:100px" inputmode="numeric"></div>
   <div class="row2"><label style="flex:1">نسبة قبول المايك ٪ (أقل = أسهل)</label><input type="number" id="pthr" value="${S.thr}" style="width:90px" inputmode="numeric"></div>
+  <div class="row2"><label style="flex:1">القارئ (تصحيح وسماع)</label><select id="prec" style="padding:8px;border-radius:12px;border:2px solid var(--line);font:inherit">${Object.keys(RECS).map(k => `<option value="${k}" ${S.rec === k ? 'selected' : ''}>${RECS[k].n}</option>`).join('')}</select></div>
   <label class="small" style="display:block;margin-bottom:4px"><input type="checkbox" id="pvoice" ${S.voice ? 'checked' : ''}> أصوات التشجيع (أحسنت يا بطل…)</label>
   <label class="small" style="display:block;margin-bottom:4px"><input type="checkbox" id="psnd" ${S.sound ? 'checked' : ''}> الأصوات</label>
   <label class="small" style="display:block"><input type="checkbox" id="pall" ${S.openAll ? 'checked' : ''}> فتح كل المراحل (بدون ترتيب)</label>
   <button class="btn block" style="margin-top:8px" data-act="psave">حفظ الإعدادات</button></div>
   <div class="card"><h3>🎙️ أصوات تشجيع بصوتك</h3><p class="small" style="margin:4px 0 8px">سجّل جمل مثل «أحسنت يا بطل!» «ما شاء الله عليك!» — يسمعها عزوز بصوت بابا. بدونها تشتغل أصوات الجهاز.</p>
   ${[0, 1, 2, 3].map(i => `<div class="row2"><span style="flex:1">جملة ${nf(i + 1)} ${S.cheer[i] ? '✅' : '—'}</span><button class="btn ${V.recIdx === i ? 'coral' : 'ghost'} sm" data-act="${V.recIdx === i ? 'recstop' : 'recgo'}" data-i="${i}">${V.recIdx === i ? '⏹ أوقف' : '🎙️ سجّل'}</button>${S.cheer[i] ? `<button class="btn ghost sm" data-act="recplay" data-i="${i}">▶</button><button class="btn ghost sm" data-act="recdel" data-i="${i}">🗑</button>` : ''}</div>`).join('')}</div>
+  <div class="card"><h3>🔊 أصوات ElevenLabs (مصري)</h3><p class="small" style="margin:4px 0 8px">حمّل ملفات mp3 اللي ولّدناها (تتخزّن في جهاز عزوز).</p>
+  <div class="row2"><label class="btn sm">➕ جمل عامة (عدّة ملفات)<input type="file" id="cf" accept="audio/*" multiple hidden></label><span class="small">${nf(Object.keys(S.cheer).filter(k => +k >= 100).length)} ملف</span></div>
+  <div class="row2"><label class="btn ghost sm">⭐ جملة المرحلة/حفظ السورة<input type="file" id="ck_stage" accept="audio/*" hidden></label><span>${S.cheerK && S.cheerK.stage ? '✅' : '—'}</span></div>
+  <div class="row2"><label class="btn ghost sm">🎁 جملة الهدية<input type="file" id="ck_gift" accept="audio/*" hidden></label><span>${S.cheerK && S.cheerK.gift ? '✅' : '—'}</span></div>
+  <button class="btn ghost sm" data-act="cfclear">🗑 مسح الملفات المحمّلة</button></div>
   <div class="card"><h3>الهدايا 🎁</h3><p style="margin:6px 0">هدايا جاهزة للتسليم: <b>${nf(pg)}</b> · سُلّم منها: ${nf(S.gd)}</p><button class="btn gold block sm" data-act="give2">سلّمت هدية ✔</button></div>
   <div class="card"><h3>علّم سورة محفوظة مسبقًا (بدون نقاط)</h3><div class="row2" style="margin-top:8px"><select id="presel" style="flex:1;padding:10px;border-radius:12px;border:2px solid var(--line);font:inherit">${opts}</select><button class="btn sm" data-act="premark">تعليم</button></div></div>
   <div class="sec">تعديل النقاط يدويًا</div>
@@ -357,10 +402,11 @@ function animateAvatar() {
   const T = (x, y) => `translate(${x - 24}px,${y - 84}px)`;
   setTimeout(() => cur.scrollIntoView({behavior: 'smooth', block: 'center'}), 200);
   fl.animate([{transform: T(a.x, a.y)}, {transform: T((a.x + b.x) / 2, Math.min(a.y, b.y) - 70), offset: .5}, {transform: T(b.x, b.y)}], {duration: 2000, easing: 'ease-in-out', fill: 'forwards'}).finished.then(() => {
-    fl.remove(); if (av) av.style.visibility = ''; S.avId = curId; save(); cheer('تقدّمت للمرحلة التالية يا بطل!');
+    fl.remove(); if (av) av.style.visibility = ''; S.avId = curId; save(); cheer('عدّيت المرحلة اللي بعدها يا بطل!', 'stage');
   }).catch(() => { fl.remove(); if (av) av.style.visibility = ''; S.avId = curId; save(); });
 }
-const PHR = ['أحسنت يا بطل!', 'ممتاز!', 'ما شاء الله عليك!', 'برافو يا بطل!', 'تقدّم رائع، استمر!', 'مستواك يتقدّم يا بطل!'];
+const PHR = ['أحسنت يا بطل!', 'ممتاز يا عزوز! شاطر قوي!', 'برافو عليك يا حبيبي!', 'إنت بتتقدّم يا بطل، كمّل كده!', 'مستواك بيعلى كل يوم!', 'عظمة عظمة يا عزوز!'];
+const RECS = {husary:{n:'الشيخ الحصري', f:'Husary_128kbps'}, minshawi:{n:'الشيخ المنشاوي', f:'Minshawy_Murattal_128kbps'}, muallim:{n:'الحصري (معلّم)', f:'Husary_Muallim_128kbps'}};
 function speak(tx) {
   try {
     if (!('speechSynthesis' in window)) return;
@@ -370,8 +416,9 @@ function speak(tx) {
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   } catch (e) {}
 }
-async function cheer(tx) {
+async function cheer(tx, kind) {
   if (!S.voice) return;
+  if (kind && S.cheerK && S.cheerK[kind]) { try { const b = await getAudio('cheerK_' + kind); if (b) { await new Audio(URL.createObjectURL(b)).play(); return; } } catch (e) {} }
   const ids = Object.keys(S.cheer || {});
   if (ids.length) {
     try { const b = await getAudio('cheer' + ids[Math.floor(Math.random() * ids.length)]); if (b) { const au = new Audio(URL.createObjectURL(b)); await au.play(); return; } } catch (e) {}
@@ -387,6 +434,26 @@ async function recStart(i) {
     mr.start(); V.recIdx = i; render();
   } catch (e) { toast('اسمح للمتصفح باستخدام المايك'); }
 }
+function fxHtml(ci) {
+  const r = (a, b) => a + Math.random() * (b - a), L = [];
+  const add = (cls, ch, n, f) => { for (let k = 0; k < n; k++) L.push(`<i class="${cls}" style="${f(k)}">${ch}</i>`); };
+  const cl = n => add('cl', '☁️', n, k => `top:${r(2, 38)}%;font-size:${r(28, 48)}px;animation-duration:${r(40, 75)}s;animation-delay:-${r(0, 70)}s`);
+  const bf = (ch, n) => add('bf', ch, n, k => `left:${r(8, 80)}%;top:${r(35, 80)}%;font-size:${r(20, 28)}px;animation-duration:${r(9, 15)}s;animation-delay:-${r(0, 12)}s`);
+  const bd = (ch, n) => add('bd', ch, n, k => `top:${r(8, 30)}%;font-size:${r(24, 34)}px;animation-duration:${r(16, 26)}s;animation-delay:-${r(0, 20)}s`);
+  const lf = (n) => add('lf', '🍃', n, k => `left:${r(2, 95)}%;font-size:${r(16, 24)}px;animation-duration:${r(7, 12)}s;animation-delay:-${r(0, 10)}s`);
+  const ff = (n) => add('ff', '✨', n, k => `left:${r(5, 92)}%;top:${r(40, 88)}%;font-size:${r(12, 18)}px;animation-duration:${r(3, 6)}s;animation-delay:-${r(0, 6)}s`);
+  const st = (n) => add('st', '⭐', n, k => `left:${r(3, 95)}%;top:${r(4, 80)}%;font-size:${r(9, 18)}px;animation-duration:${r(1.8, 4)}s;animation-delay:-${r(0, 4)}s`);
+  if (ci === 0) { L.push('<i class="sun"></i>'); cl(3); bf('🦋', 3); bd('🕊️', 1); }
+  else if (ci === 1) { lf(6); bf('🦋', 2); bd('🐦', 1); ff(5); }
+  else if (ci === 2) { L.push('<i class="sun big"></i>'); cl(3); bd('🦅', 1); bd('🐦', 1); }
+  else { L.push('<i class="moon"></i>'); st(14); add('shoot', '🌠', 1, () => 'top:6%;font-size:30px'); }
+  return L.join('');
+}
+function decoHtml(ci, H) {
+  const set = [['🌼', '🌷', '🌳'], ['🌲', '🍄', '🌿'], ['🌲', '🪨', '⛰️'], ['⭐', '✨', '🌙']][ci], out = [];
+  for (let y = 40, k = 0; y < H - 30; y += 118, k++) out.push(`<i class="dc" style="top:${y}px;${k % 2 ? 'right' : 'left'}:${Math.round(2 + Math.random() * 5)}%;font-size:${24 + Math.round(Math.random() * 10)}px;animation-delay:-${(Math.random() * 4).toFixed(1)}s">${set[k % 3]}</i>`);
+  return out.join('');
+}
 const CHAPS = [
   {t:'المرج الأخضر', e:'🌱', n:10, bg:'#d7efc4', img:'img/ch1.jpg'},
   {t:'الغابة السحرية', e:'🌳', n:9, bg:'#c6e8dc', img:'img/ch2.jpg'},
@@ -400,14 +467,14 @@ function mapHtml() {
     const nodes = ids.map((id, k) => {
       const x = 50 + 27 * Math.sin(k * 1.25 + ci * 1.7), y = H - 58 - k * 96; pts.push([x, y]);
       const done = S.done[id], isCur = id === cur, lock = !done && !isCur && !S.openAll;
-      return `<button class="node ${done ? 'done' : isCur ? 'cur' : lock ? 'lock' : ''}" style="left:${x}%;top:${y}px" data-act="surah" data-id="${id}" ${isCur ? 'id="mapcur"' : ''}>${isCur ? '<span class="avatar">' + avatarHtml() + '</span>' : ''}<span class="c">${done ? '🏅' : lock ? '🔒' : nf(ORDER.indexOf(id) + 1)}</span><span class="l">${esc(BY[id].name)}</span></button>`;
+      return `<button class="node ${done ? 'done' : isCur ? 'cur' : lock ? 'lock' : ''}" style="left:${x}%;top:${y}px" data-act="surah" data-id="${id}" ${isCur ? 'id="mapcur"' : ''}>${isCur ? '<i class="orb"></i><span class="avatar">' + avatarHtml() + '</span>' : ''}<span class="c">${done ? '🏅' : lock ? '🔒' : nf(ORDER.indexOf(id) + 1)}</span><span class="l">${esc(BY[id].name)}</span></button>`;
     }).join('');
     pts.push([50, 0]);
     let d = 'M' + pts[0].join(' ');
     for (let i = 1; i < pts.length - 1; i++) { const m = [(pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2]; d += ` Q${pts[i].join(' ')} ${m.join(' ')}`; }
     d += ' L' + pts[pts.length - 1].join(' ');
     const dn = ids.filter(i => S.done[i]).length;
-    out.unshift(`<section class="chap" style="--bg:${c.bg}"><div class="ban"><img src="${c.img}" alt="" loading="lazy" onerror="this.remove()"><div class="cnt2">${nf(dn)} / ${nf(ids.length)} ✅</div><div class="rib">${c.e} الفصل ${nf(ci + 1)} · ${c.t}</div></div><div class="zone ${c.night ? 'night' : ''}" style="height:${H}px"><svg class="pth" viewBox="0 0 100 ${H}" preserveAspectRatio="none"><path d="${d}"/><path class="d" d="${d}"/></svg>${nodes}</div></section>`);
+    out.unshift(`<section class="chap" style="--bg:${c.bg}"><div class="ban"><img src="${c.img}" alt="" loading="lazy" onerror="this.remove()"><div class="fx">${fxHtml(ci)}</div><div class="cnt2">${nf(dn)} / ${nf(ids.length)} ✅</div><div class="rib">${c.e} الفصل ${nf(ci + 1)} · ${c.t}</div></div><div class="zone ${c.night ? 'night' : ''}" style="height:${H}px">${decoHtml(ci, H)}<svg class="pth" viewBox="0 0 100 ${H}" preserveAspectRatio="none"><path d="${d}"/><path class="d" d="${d}"/></svg>${nodes}</div></section>`);
   });
   return out.join('');
 }
@@ -439,32 +506,63 @@ function scoreText(targetNorm, heardNorm) {
   return {score: Math.max(ws, cs), flags};
 }
 let rec = null;
-function stopRec() { if (rec) { try { rec.onend = null; rec.abort(); } catch (e) {} rec = null; } }
+function stopRec() { try { if (sheikhAu) sheikhAu.pause(); } catch (e) {} if (rec) { try { rec.onend = null; rec.abort(); } catch (e) {} rec = null; } }
 function micTarget() {
-  if (V.v === 'recite') return BY[V.sid].verses.map(v => v.text).join(' ');
-  return BY[V.sid].verses.find(x => x.id === V.aid).text;
+  const s = BY[V.sid];
+  if (V.mic && V.mic.cv) return s.verses.find(x => x.id === V.mic.cv).text;
+  if (V.v === 'recite') return s.verses.map(v => v.text).join(' ');
+  return s.verses.find(x => x.id === V.aid).text;
+}
+function ayahUrl(sid, aid) { const p = n => String(n).padStart(3, '0'); return 'https://everyayah.com/data/' + (RECS[S.rec] || RECS.husary).f + '/' + p(sid) + p(aid) + '.mp3'; }
+let sheikhAu = null;
+function playSheikh(sid, aid) {
+  return new Promise(res => {
+    try { if (sheikhAu) sheikhAu.pause(); } catch (e) {}
+    const au = new Audio(ayahUrl(sid, aid)); sheikhAu = au; curAudio = au;
+    au.onended = () => res('ok'); au.onerror = () => res('err');
+    au.play().catch(() => res('err'));
+  });
+}
+async function coachStart(cv) {
+  const M = V.mic; M.cv = cv; M.state = 'coach'; M.heard = false; M.err = ''; M.msg = '';
+  const tok = M.tok = (M.tok || 0) + 1; micUI();
+  const r = await playSheikh(V.sid, cv);
+  if (V.mic !== M || M.tok !== tok || M.state !== 'coach') return;
+  if (r === 'err') { M.state = 'idle'; M.err = 'ما قدرتش أشغّل صوت الشيخ (محتاج إنترنت). اقرأها إنت يا بطل 🎤'; micUI(); return; }
+  M.heard = true; M.coach = true; micUI(); startMic();
+}
+function weakVerse(flags) {
+  const vs = BY[V.sid].verses; let off = 0;
+  for (const v of vs) { const n = norm(v.text).split(' ').filter(Boolean).length, sl = flags.slice(off, off + n); off += n; if (sl.length && sl.filter(Boolean).length / sl.length < .7) return v.id; }
+  return vs[0].id;
 }
 function micUI() {
   const box = $('#micbox'); if (!box) return;
-  const M = V.mic, txt = micTarget(), w = words(txt), surah = V.v === 'recite';
+  const M = V.mic, txt = micTarget(), w = words(txt), surah = V.v === 'recite' && !M.cv, rn = (RECS[S.rec] || RECS.husary).n;
   if (!SR) { box.innerHTML = `<div class="card">🎤 هذا المتصفح لا يدعم التعرّف على الصوت. افتح اللعبة من Chrome (أندرويد/كمبيوتر) أو Safari (آيفون/آيباد)، أو استخدم تأكيد بابا.</div>`; return; }
   let target;
   if (M.state === 'result') target = w.map((x, i) => `<span class="wd ${M.flags[i] ? 'ok' : 'no'}">${esc(x)}</span>`).join(' ');
-  else if (M.show) target = esc(txt);
+  else if (M.show || M.state === 'coach' || M.cv || M.state === 'listen' && M.coach) target = esc(txt);
   else target = w.slice(0, surah ? 12 : 99).map(x => `<span class="hid" style="width:${Math.max(2, x.length * .55)}em"></span>`).join(' ') + (surah && w.length > 12 ? ' …' : '');
   let ctl;
-  if (M.state === 'listen') ctl = `<button class="micbtn on" data-act="micstop" aria-label="إيقاف">⏹</button><p style="text-align:center;margin:0"><b>سامعك... اقرأ ${surah ? 'السورة' : 'الآية'} 👂</b></p><p class="small" style="text-align:center;min-height:24px">${esc(M.interim || '')}</p>`;
+  if (M.state === 'coach') ctl = `<div class="coach"><div class="sheikh">🎧</div><p style="margin:0"><b>${M.heard ? 'دورك يا بطل! قول وراه 🎤' : 'اسمع ' + rn + ' وقول وراه…'}</b></p></div>`;
+  else if (M.state === 'listen') ctl = `<button class="micbtn on" data-act="micstop" aria-label="إيقاف">⏹</button><p style="text-align:center;margin:0"><b>${M.coach ? 'قول وراه يا بطل 👂' : 'سامعك... اقرأ ' + (surah ? 'السورة' : 'الآية') + ' 👂'}</b></p><p class="small" style="text-align:center;min-height:24px">${esc(M.interim || '')}</p>`;
   else {
     let msg = '';
-    if (M.state === 'result') msg = M.pass ? `<div class="banner" style="margin:0 0 8px">🌟 ما شاء الله! قرأتها صح (${nf(Math.round(M.score * 100))}٪)</div>` : `<div class="card" style="text-align:center">قربت! ${nf(Math.round(M.score * 100))}٪ — الأخضر صح والأحمر راجعه وجرّب تاني 💪</div>`;
-    if (M.err) msg = `<div class="card" style="text-align:center">${esc(M.err)}</div>`;
-    ctl = msg + `<button class="micbtn" data-act="micstart" aria-label="ابدأ">🎤</button><p style="text-align:center;margin:0">${M.state === 'result' ? 'حاول مرة ثانية' : 'اضغط وسمّع ' + (surah ? 'السورة كلها' : 'الآية')}</p>`;
+    if (M.state === 'result') {
+      const st = M.score >= .85 ? 3 : M.score >= .6 ? 2 : 1, stars = '⭐'.repeat(st) + '☆'.repeat(3 - st);
+      msg = M.pass ? `<div class="banner" style="margin:0 0 8px">🌟 ما شاء الله! قلتها صح ${stars}</div>` : `<div class="card soft" style="text-align:center">${stars}<br>قربت يا بطل! ${M.fails >= 3 ? '' : 'خلّينا نسمع ' + rn + ' ونقول وراه 🎧'}</div>`;
+    }
+    if (M.msg) msg = `<div class="banner" style="margin:0 0 8px">${esc(M.msg)}</div>`;
+    if (M.err) msg = `<div class="card soft" style="text-align:center">${esc(M.err)}</div>`;
+    if (M.state === 'result' && !M.pass && M.fails >= 3) msg += `<div class="card soft" style="text-align:center">ولا يهمك يا بطل! كل يوم هتبقى أحسن 💛 اسمعها كمان مرة وجرّب بعدين</div>`;
+    ctl = msg + `<button class="micbtn" data-act="micstart" aria-label="ابدأ">🎤</button><p style="text-align:center;margin:0">${M.state === 'result' ? 'جرّب مرة ثانية' : 'اضغط وسمّع ' + (surah ? 'السورة كلها' : 'الآية')}</p><div class="row2" style="justify-content:center;margin-top:10px">${V.v === 'ayah' || M.cv ? `<button class="btn sm" data-act="coachhear">🎧 اسمعها من ${rn}</button>` : ''}<button class="btn ghost sm" data-act="recswap">🔄 غيّر الشيخ</button></div>`;
   }
-  box.innerHTML = `<div class="card"><div class="quran ay" style="font-size:clamp(26px,7vw,36px)">${target}</div></div>${M.state !== 'listen' ? `<div style="text-align:center;margin-bottom:6px"><button class="btn ghost sm" data-act="micshow">${M.show ? 'غطّيها 🙈' : 'أظهرها 👀'}</button></div>` : ''}${ctl}`;
+  box.innerHTML = `<div class="card"><div class="quran ay" style="font-size:clamp(26px,7vw,36px)">${target}</div></div>${M.state !== 'listen' && M.state !== 'coach' ? `<div style="text-align:center;margin-bottom:6px"><button class="btn ghost sm" data-act="micshow">${M.show ? 'غطّيها 🙈' : 'أظهرها 👀'}</button></div>` : ''}${ctl}`;
 }
 function startMic() {
-  stopRec(); const M = V.mic, surah = V.v === 'recite';
-  M.state = 'listen'; M.interim = ''; M.err = ''; micUI();
+  stopRec(); const M = V.mic, surah = V.v === 'recite' && !M.cv;
+  M.state = 'listen'; M.interim = ''; M.err = ''; M.msg = ''; micUI();
   let finals = [], alts = [];
   try {
     rec = new SR(); rec.lang = 'ar-SA'; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = surah;
@@ -489,8 +587,18 @@ function startMic() {
     if (!heard.length) { M.state = 'idle'; M.err = 'ما سمعتش صوت، حاول تاني'; micUI(); return; }
     const tn = norm(micTarget()); let best = scoreText(tn, norm(heard.join(' ')));
     alts.forEach(a => { const r = scoreText(tn, norm(a)); if (r.score > best.score) best = r; });
-    M.state = 'result'; M.score = best.score; M.flags = best.flags; M.pass = best.score >= S.thr / 100; micUI();
-    if (M.pass) micPassed();
+    const thr = (M.coach ? Math.max(40, S.thr - 10) : S.thr) / 100;
+    M.state = 'result'; M.score = best.score; M.flags = best.flags; M.pass = best.score >= thr;
+    if (M.pass) {
+      M.fails = 0; M.coach = false;
+      if (V.v === 'recite' && M.cv) { M.cv = 0; M.state = 'idle'; M.msg = 'ممتاز يا بطل! دلوقتي اقرأ السورة من أولها 💪'; micUI(); beep(WIN); cheer('ممتاز يا بطل!'); return; }
+      micUI(); micPassed(); return;
+    }
+    M.fails = (M.fails || 0) + 1; M.coach = false; micUI();
+    if (M.fails < 3) {
+      const cv = V.v === 'recite' ? (M.cv || weakVerse(best.flags)) : V.aid, tok = M.tok = (M.tok || 0) + 1;
+      setTimeout(() => { if (V.mic === M && M.tok === tok && M.state === 'result' && !M.pass) coachStart(cv); }, 1800);
+    }
   };
   try { rec.start(); } catch (e) { M.state = 'idle'; M.err = 'تعذّر تشغيل المايك'; micUI(); }
 }
@@ -511,19 +619,34 @@ function render() {
   a.innerHTML = V.v === 'home' ? homeView() : V.v === 'surah' ? surahView() : V.v === 'ayah' ? ayahView() : V.v === 'recite' ? reciteView() : parentView();
   if ((V.v === 'ayah' && V.tab === 0) || V.v === 'recite') micUI();
   if (V.v === 'surah') mountPlayer();
-  if (pendingReward) { pendingReward = false; celebrate('🎁', 'أحسنت يا ' + S.name + '!', 'جمعت ' + nf(S.every) + ' نقطة — عندك هدية عند بابا 🎉'); }
+  if (pendingReward) { pendingReward = false; cheer('عندك هدية عند بابا! يلا بينا!', 'gift'); celebrate('🎁', 'أحسنت يا ' + S.name + '!', 'جمعت ' + nf(S.every) + ' نقطة — عندك هدية عند بابا 🎉'); }
   if (V._lv !== V.v) { window.scrollTo(0, 0); V._lv = V.v; }
   if (V.v === 'home') setTimeout(animateAvatar, 400);
+}
+function wirePlaylist(sid) {
+  const go = $('#plgo'); if (!go) return; const vs = BY[sid].verses; let i = 0, au = null, run = false;
+  const msg = t => { const m = $('#plmsg'); if (m) m.textContent = t; };
+  const stop = t => { run = false; go.textContent = '▶ شغّل'; if (t) msg(t); };
+  const next = () => {
+    if (!run || V.v !== 'surah' || V.sid !== sid) return;
+    if (i >= vs.length) { stop(); i = 0; au = null; msg(addPts(1, 'سماع سورة', {once: 'listen:' + sid}) ? 'أحسنت! سمعتها للآخر 🎉' : 'أخذت نقطة هذه السورة اليوم، تعال غدًا 🌙'); return; }
+    au = new Audio(ayahUrl(sid, vs[i].id)); curAudio = au; const b = $('#plbar'); if (b) b.style.width = (i / vs.length * 100) + '%'; msg('آية ' + nf(i + 1) + ' من ' + nf(vs.length));
+    au.onended = () => { i++; next(); }; au.onerror = () => stop('محتاج إنترنت لتشغيل صوت الشيخ');
+    au.play().catch(() => stop('تعذّر التشغيل، اضغط ▶ مرة ثانية'));
+  };
+  go.onclick = () => { if (run) { run = false; try { au.pause(); } catch (e) {} go.textContent = '▶ كمّل'; return; } run = true; go.textContent = '⏸ إيقاف'; if (au && !au.ended && au.paused) au.play().catch(() => stop('تعذّر التشغيل')); else next(); };
 }
 async function mountPlayer() {
   const box = $('#player'); if (!box) return;
   const sid = V.sid, blob = await getAudio('s' + sid);
   if (V.v !== 'surah' || V.sid !== sid || !$('#player')) return;
   if (!blob) {
-    box.innerHTML = `<div class="card"><b>🎧 السماع</b><p class="small">أضف تلاوة هذه السورة (ملف mp3 من جوالك) لتشتغل هنا وتُحسب النقاط تلقائيًا، أو استمع من موقع خارجي وأكّد مع بابا.</p>
+    box.innerHTML = `<div class="card"><b>🎧 اسمع بصوت ${(RECS[S.rec] || RECS.husary).n}</b><div class="bar" style="margin:8px 0"><i id="plbar" style="width:0"></i></div><div class="small" id="plmsg">اسمع السورة للآخر لتاخد نقطة ⭐ (محتاج إنترنت)</div><div class="row2" style="margin-top:8px"><button class="btn sm" id="plgo">▶ شغّل</button><button class="btn ghost sm" data-act="recswap">🔄 غيّر الشيخ</button></div></div>
+    <div class="card"><b>🎧 أو أضف تلاوة بنفسك</b><p class="small">أضف تلاوة هذه السورة (ملف mp3 من جوالك) لتشتغل هنا وتُحسب النقاط تلقائيًا، أو استمع من موقع خارجي وأكّد مع بابا.</p>
     <div class="row2"><label class="btn sm">➕ أضف التلاوة<input type="file" id="af" accept="audio/*" hidden></label><a class="btn ghost sm" href="https://quran.com/${sid}" target="_blank" rel="noopener">استمع على quran.com ↗</a></div>
     <button class="btn gold block sm" data-act="heard">سمعتها مع بابا ✔ (+١)</button></div>`;
     const f = $('#af'); if (f) f.onchange = async () => { if (f.files[0]) { await putAudio('s' + sid, f.files[0]); toast('تمت إضافة التلاوة 🎧'); mountPlayer(); } };
+    wirePlaylist(sid);
     return;
   }
   const url = URL.createObjectURL(blob);
@@ -547,7 +670,7 @@ async function mountPlayer() {
 
 /* ---------- ayah practice setup ---------- */
 function openAyah(aid) {
-  V.v = 'ayah'; V.aid = aid; V.tab = 1; V.rep = 0; V.cover = 0; V.mic = {state:'idle', show:false}; newQ(); newOrd(); render();
+  V.v = 'ayah'; V.aid = aid; V.tab = 1; V.rep = 0; V.cover = 0; V.mic = {state:'idle', show:false, fails:0}; newQ(); newOrd(); render();
 }
 function newQ() {
   const v = BY[V.sid].verses.find(x => x.id === V.aid), w = words(v.text);
@@ -567,7 +690,7 @@ function completeSurah(sid, award) {
   BY[sid].verses.forEach(v => S.ay[sid + ':' + v.id] = 2);
   if (S.done[sid]) return;
   S.done[sid] = true;
-  if (award) { addPts(5, 'حفظ سورة ' + BY[sid].name, {noCheer: true}); cheer('ما شاء الله! حفظت السورة، وتقدّمت للمرحلة التالية يا بطل!'); celebrate('🏅', 'حفظت سورة ' + BY[sid].name + '!', 'ما شاء الله! +٥ نقاط'); }
+  if (award) { addPts(5, 'حفظ سورة ' + BY[sid].name, {noCheer: true}); cheer('ما شاء الله! حفظت السورة! وعدّيت المرحلة اللي بعدها يا بطل!', 'stage'); celebrate('🏅', 'حفظت سورة ' + BY[sid].name + '!', 'ما شاء الله! +٥ نقاط'); }
   save();
 }
 function markMem() {
@@ -591,11 +714,14 @@ document.addEventListener('click', async e => {
       V.v = 'surah'; V.sid = id; render(); break; }
     case 'surahmem': if (await askPin('بابا: هل سمّع عزوز السورة كاملة من حفظه؟')) { completeSurah(V.sid, true); render(); } break;
     case 'ayah': openAyah(+d.a); break;
-    case 'tab': V.tab = +d.i; stopRec(); V.mic = {state:'idle', show:false}; render(); break;
-    case 'micstart': startMic(); break;
+    case 'tab': V.tab = +d.i; stopRec(); V.mic = {state:'idle', show:false, fails:0}; render(); break;
+    case 'micstart': V.mic.coach = false; V.mic.tok = (V.mic.tok || 0) + 1; startMic(); break;
+    case 'coachhear': coachStart(V.mic.cv || (V.v === 'recite' ? BY[V.sid].verses[0].id : V.aid)); break;
+    case 'recswap': { const k = Object.keys(RECS); S.rec = k[(k.indexOf(S.rec) + 1) % k.length]; save(); toast('القارئ: ' + RECS[S.rec].n); if ($('#micbox')) micUI(); else if (V.v === 'surah') mountPlayer(); else render(); break; }
+    case 'cfclear': { for (const k of Object.keys(S.cheer)) if (+k >= 100) { await delAudio('cheer' + k); delete S.cheer[k]; } for (const k of ['stage', 'gift']) { await delAudio('cheerK_' + k); } S.cheerK = {}; save(); render(); break; }
     case 'micstop': if (rec) { try { rec.stop(); } catch (er) {} } break;
     case 'micshow': V.mic.show = !V.mic.show; micUI(); break;
-    case 'recite': V.v = 'recite'; V.mic = {state:'idle', show:false}; render(); break;
+    case 'recite': V.v = 'recite'; V.mic = {state:'idle', show:false, fails:0}; render(); break;
     case 'rep':
       if (V.rep < 3) { V.rep++; beep(OK); if (V.rep === 3) { const k = V.sid + ':' + V.aid; if (!stOf(V.sid, V.aid)) S.ay[k] = 1; save(); toast('أحسنت! 🌟'); beep(WIN); } render(); }
       break;
@@ -620,7 +746,7 @@ document.addEventListener('click', async e => {
     case 'delaud': if (await askPin()) { await delAudio('s' + V.sid); render(); } break;
     case 'give': if (await askPin('بابا: تأكيد تسليم الهدية')) { S.gd = Math.min(S.gd + 1, Math.floor(S.pts / S.every)); save(); celebrate('🎉', 'استمتع بهديتك!', 'كمّل الحفظ يا بطل، والهدية الجاية قريبة'); } break;
     case 'parent': if (await askPin()) { V.v = 'parent'; render(); } break;
-    case 'psave': S.name = $('#pname').value.trim() || 'عزوز'; S.pin = $('#ppin').value.trim() || '1234'; { const ev = Math.max(1, Math.floor(+$('#pevery').value) || 30); if (ev !== S.every) { S.gd = Math.min(S.gd, Math.floor(S.pts / ev)); S.every = ev; } } S.thr = Math.max(30, Math.min(95, Math.floor(+$('#pthr').value) || 60)); S.voice = $('#pvoice').checked; S.sound = $('#psnd').checked; S.openAll = $('#pall').checked; save(); toast('تم الحفظ ✔'); render(); break;
+    case 'psave': S.name = $('#pname').value.trim() || 'عزوز'; S.pin = $('#ppin').value.trim() || '1234'; { const ev = Math.max(1, Math.floor(+$('#pevery').value) || 30); if (ev !== S.every) { S.gd = Math.min(S.gd, Math.floor(S.pts / ev)); S.every = ev; } } S.thr = Math.max(30, Math.min(95, Math.floor(+$('#pthr').value) || 60)); S.voice = $('#pvoice').checked; S.rec = $('#prec').value; S.sound = $('#psnd').checked; S.openAll = $('#pall').checked; save(); toast('تم الحفظ ✔'); render(); break;
     case 'recgo': recStart(+d.i); break;
     case 'recstop': if (mr) try { mr.stop(); } catch (er) {} break;
     case 'recplay': { const b = await getAudio('cheer' + d.i); if (b) new Audio(URL.createObjectURL(b)).play().catch(() => {}); break; }
@@ -633,6 +759,12 @@ document.addEventListener('click', async e => {
     case 'reset': if (!V.confirmReset) { V.confirmReset = true; render(); } else { const pin = S.pin; S = defaults(); S.pin = pin; save(); V.confirmReset = false; V.v = 'home'; render(); toast('تم التصفير'); } break;
   }
 });
+document.addEventListener('change', async e => {
+  const t = e.target; if (!t || t.type !== 'file') return;
+  if (t.id === 'cf') { let n = Math.max(99, ...Object.keys(S.cheer).map(Number)); for (const f of t.files) { n++; await putAudio('cheer' + n, f); S.cheer[n] = 1; } save(); toast('تم تحميل ' + nf(t.files.length) + ' ملف ✔'); render(); }
+  if (t.id === 'ck_stage' || t.id === 'ck_gift') { const k = t.id.slice(3); if (t.files[0]) { await putAudio('cheerK_' + k, t.files[0]); S.cheerK = S.cheerK || {}; S.cheerK[k] = 1; save(); toast('تم ✔'); render(); } }
+});
+document.addEventListener('click', e => { const h = e.target.closest && e.target.closest('.heroav'); if (h) { h.classList.remove('jump'); void h.offsetWidth; h.classList.add('jump'); cheer(); } });
 render();
 </script>
 </body>
