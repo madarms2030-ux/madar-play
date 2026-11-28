@@ -155,6 +155,56 @@ label.btn{display:inline-block}
 @keyframes jmp{30%{transform:translateY(-34px) scale(1.08) rotate(-6deg)}60%{transform:translateY(0) scale(.96)}80%{transform:translateY(-10px)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.fx,.dc,.orb{display:none}.ban img,.pth path.d,.avatar img,.heroav,.node.done .c{animation:none}}
 a.btn{display:inline-block;text-decoration:none}
+
+:root{--s:1}
+@media(min-width:700px){:root{--s:1.25}#app{max-width:680px}}
+@media(min-width:1100px){:root{--s:1.5}#app{max-width:860px}}
+.node{width:calc(74px*var(--s))}
+.node .c{width:calc(58px*var(--s));height:calc(58px*var(--s));font-size:calc(22px*var(--s));border-width:calc(4px*var(--s))}
+.node .l{font-size:calc(13px*var(--s))}
+.avatar img{height:calc(104px*var(--s))}
+.heroav{height:calc(134px*var(--s))}
+.hero{min-height:calc(150px*var(--s))}
+.zone{box-shadow:inset 0 0 0 4px rgba(255,255,255,.35),0 5px 0 rgba(0,0,0,.1)}
+.pth path.e{stroke:var(--pe,#c9a46a);fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.pth path.i{stroke:var(--pi,#f6e6b8);fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.pth path.d{stroke:rgba(255,255,255,.95);stroke-dasharray:2 14}
+.wk{position:absolute;font-style:normal;line-height:1;z-index:0;pointer-events:none;animation:walk linear infinite}
+@keyframes walk{0%{left:3%;transform:scaleX(-1)}48%{left:82%;transform:scaleX(-1)}50%{left:82%;transform:scaleX(1)}98%{left:3%;transform:scaleX(1)}100%{left:3%;transform:scaleX(-1)}}
+.rays{position:absolute;right:-30%;top:-25%;width:95%;aspect-ratio:1;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(rgba(255,255,255,.3) 0 8deg,transparent 8deg 24deg);-webkit-mask-image:radial-gradient(circle,#000 15%,transparent 68%);mask-image:radial-gradient(circle,#000 15%,transparent 68%);animation:spin 90s linear infinite}
+.gate{position:absolute;left:50%;top:-2px;transform:translateX(-50%);font-style:normal;line-height:1;z-index:0;filter:drop-shadow(0 4px 3px rgba(0,0,0,.25));animation:bob2 3s ease-in-out infinite alternate}
+.comp{display:flex;gap:12px;align-items:center;margin-top:10px}
+.comp .ce{font-size:60px;line-height:1;cursor:pointer;animation:bob2 1.8s ease-in-out infinite alternate}
+.ce.jump,.stk.jump{animation:jmp .7s ease-out}
+.lant{margin-top:10px;text-align:center}
+.lrow{display:flex;justify-content:space-around;margin-top:6px}
+.lrow span{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--mut)}
+.lrow b{font-size:30px;font-weight:400;line-height:1.1}
+.lrow .on b{animation:glowl 1.6s ease-in-out infinite alternate}
+.lrow .off b{filter:grayscale(1);opacity:.35}
+@keyframes glowl{from{filter:drop-shadow(0 0 2px #ffb300)}to{filter:drop-shadow(0 0 10px #ff8f00)}}
+.qrow{display:flex;gap:8px;margin-top:10px}.qrow .btn{flex:1}
+.shopg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(min-width:700px){.shopg{grid-template-columns:repeat(3,1fr)}}
+.si{background:#fff;border:3px solid var(--line);border-radius:22px;padding:12px 8px;text-align:center}
+.si.ok{border-color:var(--gold);background:#fff6d6}
+.si .e{font-size:56px;line-height:1.1}
+.si.lock .e{filter:grayscale(1);opacity:.45}
+.si .nm{font-family:'Baloo Bhaijaan 2';font-size:18px;margin:2px 0}
+.tag{background:#f1ead2;border-radius:999px;padding:5px 10px;font-size:14px;font-weight:600;margin-top:6px}
+.tag.ok{background:#d9f5e3;color:#14703b}
+.alb{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+@media(min-width:700px){.alb{grid-template-columns:repeat(6,1fr)}}
+.stk{background:#fff;border:3px solid var(--line);border-radius:18px;padding:8px 2px;text-align:center;cursor:pointer}
+.stk .e{font-size:44px;line-height:1.1}.stk .t{font-size:12px;color:var(--mut)}
+.stk.lk .e{filter:grayscale(1) brightness(1.2);opacity:.3}
+.stk.got{border-color:var(--gold);background:#fff6d6}
+.chest{font-size:100px;line-height:1.1;cursor:pointer;animation:chs .7s ease-in-out infinite}
+@keyframes chs{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg) scale(1.05)}75%{transform:rotate(8deg) scale(1.05)}}
+.bubbox{position:relative;margin:8px 0 12px;background:linear-gradient(#e6f6ff,#cfeaff);border-radius:24px;overflow:hidden}
+.bw{position:absolute;transform:translate(-50%,-50%)}
+.bub{display:block;min-width:76px;padding:16px 14px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:radial-gradient(circle at 30% 25%,#fff 0,#c8ebff 38%,#7cc4ef 100%);box-shadow:0 4px 8px rgba(47,159,214,.35);font-family:'Amiri Quran','Scheherazade New',serif;font-size:24px;color:#0b3d5c;animation:flt 3s ease-in-out infinite alternate}
+@keyframes flt{from{transform:translateY(-6px)}to{transform:translateY(7px)}}
 </style>
 </head>
 <body>
@@ -173,7 +223,7 @@ const today = () => new Date().toLocaleDateString('en-CA');
 const KEY = 'azooz-quran-v1';
 function defaults() {
   return { name:'عزوز', pin:'1234', pts:0, ay:{}, done:{}, sound:true, streak:0, last:'',
-    every:30, gd:0, openAll:false, thr:60, voice:true, cheer:{}, cheerK:{}, rec:'husary', giftClip:-1, stageClip:-1, retryClip:-1, clipOff:{}, clipInit:0, avId:0,
+    every:30, gd:0, openAll:false, thr:60, voice:true, cheer:{}, cheerK:{}, rec:'husary', giftClip:-1, stageClip:-1, retryClip:-1, clipOff:{}, clipInit:0, shop:[{id:1,e:'🎮',n:'لعبة صغيرة',c:30,st:0},{id:2,e:'🧩',n:'لعبة تركيب',c:60,st:0},{id:3,e:'🚗',n:'سيارات',c:90,st:0},{id:4,e:'🎁',n:'لعبة كبيرة',c:150,st:0}], shopNext:5, lant:[], compStage:0, avId:0,
     daily:{date:'', once:{}}, log:[] };
 }
 let S = (function () {
@@ -255,6 +305,7 @@ function addPts(n, reason, o = {}) {
   }
   S.log.unshift({t: new Date().toLocaleString('ar-EG', {dateStyle:'short', timeStyle:'short'}), n, r: reason});
   S.log = S.log.slice(0, 40);
+  if (n > 0) lightLantern();
   if (n > 0 && Math.floor(S.pts / S.every) > Math.floor(before / S.every)) pendingReward = true;
   save(); updateChip();
   if (n > 0) { toast('+' + nf(n) + ' ⭐ ' + reason); beep(OK); if (!o.noCheer) cheer(level() !== lv0 ? 'مستواك بيعلى يا بطل!' : null); }
@@ -291,11 +342,131 @@ function topbar(title, back) {
   return `<div class="top">${back ? `<button class="back" data-act="${back}" aria-label="رجوع">➜</button>` : ''}<h2>${esc(title)}</h2><span class="chip" id="chip">⭐ ${nf(S.pts)}</span></div>`;
 }
 
+
+
+/* ---------- hands-free echo mode: sheikh recites, Azooz repeats ---------- */
+let echoRec = null;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function listenOnce(target, ms) {
+  return new Promise(res => {
+    if (!SR) return res(null);
+    let finals = [], alts = [], interim = '', done = false, r;
+    try { r = new SR(); r.lang = 'ar-SA'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false; } catch (e) { return res(null); }
+    echoRec = r;
+    const fin = () => {
+      if (done) return; done = true; clearTimeout(tm); if (echoRec === r) echoRec = null;
+      const heard = finals.length ? finals : (interim ? [interim] : []); if (!heard.length) return res(0);
+      const tn = norm(target); let best = scoreText(tn, norm(heard.join(' '))).score;
+      alts.forEach(a => { const x = scoreText(tn, norm(a)).score; if (x > best) best = x; }); res(best);
+    };
+    const tm = setTimeout(() => { try { r.stop(); } catch (e) {} setTimeout(fin, 600); }, ms);
+    r.onresult = ev => { finals = []; alts = []; interim = ''; for (let i = 0; i < ev.results.length; i++) { const q = ev.results[i]; if (q.isFinal) { finals.push(q[0].transcript); for (let k = 0; k < q.length; k++) alts.push(q[k].transcript); } else interim += q[0].transcript + ' '; } };
+    r.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { done = true; clearTimeout(tm); echoRec = null; res(null); } };
+    r.onend = fin;
+    try { r.start(); } catch (e) { done = true; clearTimeout(tm); res(null); }
+  });
+}
+function echoUI() {
+  const box = $('#echobox'); if (!box || !V.echo) return;
+  const E = V.echo, vs = BY[V.sid].verses, pass = Math.max(.4, S.thr / 100 - .1);
+  const stars = x => x >= .85 ? '⭐⭐⭐' : x >= pass ? '⭐⭐' : '⭐';
+  const row = `<div class="chips" style="justify-content:center;margin:10px 0">${E.res.map(x => `<span class="wchip">${stars(x)}</span>`).join('')}</div>`;
+  if (E.st === 'end') {
+    const ok = E.res.filter(x => x >= pass).length;
+    box.innerHTML = `<div class="banner" style="margin:0 0 10px"><div style="font-size:42px">🏆</div><b>أحسنت يا ${esc(S.name)}! خلّصت السورة</b><p style="margin:6px 0">${nf(ok)} من ${nf(vs.length)} آيات اتقالت صح</p></div>${row}<button class="btn block" data-act="echo">🔁 مرة تانية</button><button class="btn ghost block" style="margin-top:8px" data-act="backsurah">رجوع للسورة</button>`; return;
+  }
+  if (E.st === 'err' || E.st === 'err2') {
+    box.innerHTML = `<div class="card soft" style="text-align:center">${E.st === 'err' ? 'ما قدرتش أشغّل صوت الشيخ — محتاج إنترنت 🎧' : 'اسمح للمتصفح باستخدام المايك، أو افتح اللعبة من Chrome / Safari 🎤'}</div><button class="btn block" data-act="echo">جرّب تاني</button>`; return;
+  }
+  const v = vs[E.i], msg = {sheikh: '🎧 اسمع الشيخ…', you: '🎤 دورك يا بطل! قول وراه', retry: '💛 قربت! هنسمعه تاني', ok: '🌟 أحسنت!'}[E.st] || '';
+  box.innerHTML = `<p class="small" style="text-align:center;margin:0">آية ${nf(E.i + 1)} من ${nf(vs.length)}</p><div class="bar" style="background:#f1ead2;margin:6px 0 10px"><i style="width:${(E.i + (E.st === 'ok' ? 1 : 0)) / vs.length * 100}%;background:var(--g)"></i></div>
+  <div class="card"><div class="quran ay" style="font-size:clamp(26px,7vw,36px)">${esc(v.text)}</div></div>
+  <div class="${E.st === 'you' ? 'micbtn on' : 'coach'}" style="${E.st === 'you' ? '' : 'margin:8px 0'}">${E.st === 'you' ? '🎤' : `<div class="sheikh">${E.st === 'ok' ? '🌟' : E.st === 'retry' ? '💛' : '🎧'}</div>`}</div>
+  <p style="text-align:center;margin:0"><b>${msg}</b></p>${row}<div style="text-align:center"><button class="btn ghost sm" data-act="echostop">⏹ إيقاف</button></div>`;
+}
+async function echoRun(sid) {
+  const E = V.echo = {run: true, i: 0, st: 'sheikh', res: []}, vs = BY[sid].verses, pass = Math.max(.4, S.thr / 100 - .1);
+  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
+  for (let i = 0; i < vs.length && E.run; i++) {
+    E.i = i; let best = 0;
+    for (let t = 0; t < 2 && E.run; t++) {
+      E.st = 'sheikh'; echoUI();
+      const r = await playSheikh(sid, vs[i].id); if (!E.run) return;
+      if (r === 'err') { E.st = 'err'; echoUI(); E.run = false; return; }
+      E.st = 'you'; echoUI();
+      const sc = await listenOnce(vs[i].text, 14000); if (!E.run) return;
+      if (sc === null) { E.st = 'err2'; echoUI(); E.run = false; return; }
+      best = Math.max(best, sc);
+      if (best >= pass) break;
+      if (t === 0) { E.st = 'retry'; echoUI(); await sleep(1500); }
+    }
+    if (!E.run) return;
+    E.res.push(best); E.st = 'ok'; echoUI(); beep(best >= pass ? OK : [330]);
+    if (best >= pass && i % 2 === 0) cheer();
+    await sleep(1300);
+  }
+  if (!E.run) return;
+  E.st = 'end'; E.run = false; beep(WIN);
+  if (E.res.filter(x => x >= pass).length >= Math.ceil(vs.length * .7)) addPts(1, 'ترديد ورا الشيخ', {once: 'echo:' + sid});
+  echoUI();
+}
+function echoView() { return topbar('ردّد ورا الشيخ 🎧', 'backsurah') + `<p class="small" style="text-align:center;margin-top:0">الشيخ يقرأ آية وإنت تقولها وراه — من غير ما تدوس على حاجة!</p><div id="echobox"></div>`; }
+
+/* ---------- creative features ---------- */
+const STK = ['🐑', '🐇', '🐥', '🦆', '🐢', '🐬', '🦒', '🦁', '🐘', '🐼', '🦊', '🐸', '🦋', '🐞', '🐠', '🐙', '🦄', '🐯', '🐻', '🐨', '🦉', '🦜', '🐧', '🦓', '🐪', '🐿️', '🦔', '🐳', '🦀', '🐝', '🦩', '🐊', '🦘', '🐴', '🐮', '🐷', '🦢'];
+const COMP = [[0, '🥚', 'بيضة'], [3, '🐣', 'كتكوت صغير'], [8, '🐥', 'كتكوت'], [15, '🐤', 'فرخ كبير'], [22, '🐔', 'دجاجة'], [30, '🦚', 'طاووس']];
+const doneCount = () => ORDER.filter(i => S.done[i]).length;
+function compStage() { const n = doneCount(); let k = 0; COMP.forEach((c, i) => { if (n >= c[0]) k = i; }); return k; }
+function compHtml() {
+  const k = compStage(), c = COMP[k], nx = COMP[k + 1], n = doneCount();
+  return `<div class="card comp"><div class="ce" data-act="comp">${c[1]}</div><div style="flex:1"><b>صاحبك الصغير: ${c[2]}</b><div class="small">${nx ? 'يكبر لما تحفظ ' + nf(nx[0] - n) + ' سور كمان ← ' + nx[1] : 'كبر خلاص! إنت بطل 🎉'}</div>${nx ? `<div class="bar" style="background:#f1ead2;margin-top:6px"><i style="width:${(n - c[0]) / (nx[0] - c[0]) * 100}%;background:var(--g)"></i></div>` : ''}</div></div>`;
+}
+function lightLantern() {
+  S.lant = S.lant || []; const t = today(); if (S.lant.includes(t)) return;
+  S.lant.push(t); S.lant = S.lant.slice(-60);
+  let k = 0; const d = new Date(); while (S.lant.includes(d.toLocaleDateString('en-CA'))) { k++; d.setDate(d.getDate() - 1); }
+  if (k > 0 && k % 7 === 0) setTimeout(() => { addPts(5, 'مفاجأة الفوانيس 🏮', {noCheer: true}); celebrate('🏮', 'سبعة فوانيس منوّرة!', 'مفاجأة: +٥ نقاط ⭐'); }, 1200);
+}
+function lantHtml() {
+  const L = S.lant || [], days = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(d); }
+  return `<div class="card lant"><b>🏮 فوانيس الأسبوع</b><div class="small">نوّر فانوس كل يوم بنقطة جديدة — سبعة ورا بعض = مفاجأة!</div><div class="lrow">${days.map(d => `<span class="${L.includes(d.toLocaleDateString('en-CA')) ? 'on' : 'off'}"><b>🏮</b>${d.toLocaleDateString('ar-EG', {weekday: 'short'})}</span>`).join('')}</div></div>`;
+}
+const shopAv = () => (S.shop || []).some(it => it.st === 0 && S.pts >= it.c) && pendingGifts() > 0;
+function chestOpen() { beep(WIN); $('#layer').innerHTML = `<div class="ov"><div class="modal"><div class="chest" data-act="chestopen">🎁</div><h2>يا ${esc(S.name)}، جمعت ${nf(S.every)} نقطة!</h2><p>اضغط على الصندوق وافتحه 👆</p></div></div>`; }
+function shopView() {
+  const pg = pendingGifts(), items = (S.shop || []).slice().sort((a, b) => a.c - b.c);
+  return topbar('متجر ' + S.name + ' 🛍️', 'home') + `<div class="card" style="text-align:center">${pg ? '🎁 عندك ' + nf(pg) + ' هدية — اختار لعبتك!' : 'اجمع نقاط وافتح الألعاب 🔓'}</div><div class="shopg">${items.map(it => {
+    const ok = S.pts >= it.c; let act;
+    if (it.st === 2) act = '<div class="tag ok">✅ اتسلّمت</div>';
+    else if (it.st === 1) act = '<div class="tag">⏳ بابا هيجيبها</div>';
+    else if (ok && pg > 0) act = `<button class="btn gold sm block" data-act="shoppick" data-id="${it.id}">اخترتها! 🎁</button>`;
+    else if (ok) act = '<div class="tag">🔓 مفتوحة — استنّى هديتك</div>';
+    else act = `<div class="bar" style="background:#f1ead2;margin-top:6px"><i style="width:${Math.min(100, S.pts / it.c * 100)}%;background:var(--g)"></i></div><div class="tag">🔒 محتاج ${nf(it.c)} ⭐</div>`;
+    return `<div class="si ${ok && it.st === 0 ? 'ok' : it.st ? '' : 'lock'}"><div class="e">${esc(it.e)}</div><div class="nm">${esc(it.n)}</div>${act}</div>`;
+  }).join('')}</div>`;
+}
+function albumView() {
+  const n = doneCount();
+  return topbar('ألبوم الملصقات 📒', 'home') + `<div class="card" style="text-align:center">جمعت <b>${nf(n)}</b> من ${nf(ORDER.length)} ملصق — كل سورة تحفظها تديك ملصق جديد!</div><div class="alb">${ORDER.map((id, i) => { const g = S.done[id]; return `<div class="stk ${g ? 'got' : 'lk'}" ${g ? 'data-act="sticker"' : ''}><div class="e">${g ? STK[i] : '❓'}</div><div class="t">${esc(BY[id].name)}</div></div>`; }).join('')}</div>`;
+}
+function newBub() {
+  const v = BY[V.sid].verses.find(x => x.id === V.aid), w = words(v.text);
+  V.bub = {w, idx: 0, popped: {}, order: shuffle(w.map((_, i) => i)), done: false};
+}
+function bubHtml() {
+  const b = V.bub; if (!b || b.w.length < 2) return `<div class="card">آية قصيرة جدًا! جرّب التمرين التالي 👉</div>`;
+  const n = b.w.length, cols = n > 6 ? 3 : 2, rows = Math.ceil(n / cols);
+  return `<p style="text-align:center">فقّع الفقاعات بالترتيب الصحيح (من اليمين) 🫧</p><div class="slots">${b.w.slice(0, b.idx).map(x => `<span class="wchip">${esc(x)}</span>`).join('')}</div>
+  <div class="bubbox" style="height:${rows * 100 + 20}px">${b.order.map((wi, s) => b.popped[wi] ? '' : `<div class="bw" style="left:${((s % cols) + .5) / cols * 100 + ((s * 7) % 9 - 4)}%;top:${Math.floor(s / cols) * 100 + 56}px"><button class="bub" style="animation-delay:-${(s * .6) % 3}s" data-act="bubpop" data-i="${wi}">${esc(b.w[wi])}</button></div>`).join('')}</div>
+  ${b.done ? `<button class="btn block" data-act="newbub">من جديد 🔁</button>` : ''}`;
+}
+function collectShop() { document.querySelectorAll('[data-sf]').forEach(e => { const it = S.shop.find(x => x.id === +e.dataset.id); if (!it) return; const f = e.dataset.sf; it[f] = f === 'c' ? Math.max(1, Math.floor(+e.value) || 1) : e.value.trim() || it[f]; }); }
+
 /* ---------- views ---------- */
 function homeView() {
   const pg = pendingGifts(), every = S.every, inCycle = S.pts % every;
   const goal = `<div class="goal"><div class="row"><span>الهدية القادمة 🎁</span><span>باقي ${nf(every - inCycle)} ⭐</span></div><div class="bar"><i style="width:${Math.max(2, inCycle / every * 100)}%"></i></div></div>`;
-  const banner = pg ? `<div class="banner"><div class="t" style="font-size:24px">🎁 يا ${esc(S.name)}، عندك هدية عند بابا!</div><p style="margin:6px 0">${pg > 1 ? 'عدد الهدايا: ' + nf(pg) : 'روح لبابا واطلب هديتك'}</p><button class="btn coral sm" data-act="give">بابا يسلّم الهدية</button></div>` : '';
+  const banner = pg ? `<div class="banner"><div class="t" style="font-size:24px">🎁 يا ${esc(S.name)}، عندك هدية عند بابا!</div><p style="margin:6px 0">${pg > 1 ? 'عدد الهدايا: ' + nf(pg) : 'روح لبابا واطلب هديتك'}</p>${shopAv() ? '<button class="btn coral sm" data-act="toshop">🛍️ اختار هديتك</button>' : '<button class="btn coral sm" data-act="give">بابا يسلّم الهدية</button>'}</div>` : '';
   const cur = ORDER.find(i => !S.done[i]);
   const doneN = ORDER.filter(i => S.done[i]).length;
   const curCard = cur ? `<div class="sec">مرحلتك الآن 🚀</div><button class="sc" style="border-color:var(--g);border-width:3px;background:#e9f7ee" data-act="surah" data-id="${cur}"><div class="p">المرحلة ${nf(ORDER.indexOf(cur) + 1)} من ${nf(ORDER.length)}</div><div class="n" style="font-size:30px">سورة ${esc(BY[cur].name)}</div><div class="p">${nf(memCount(cur))} من ${nf(BY[cur].verses.length)} آيات محفوظة</div><div class="mini"><i style="width:${memCount(cur) / BY[cur].verses.length * 100}%"></i></div></button>` : `<div class="banner">🏆 ما شاء الله! أنهيت كل جزء عمّ</div>`;
@@ -303,13 +474,14 @@ function homeView() {
   <div class="hero"><img class="heroav" src="img/azooz.png" alt="" onerror="this.remove()"><div class="hi">أهلًا يا بطل</div><div class="name">${esc(S.name)}</div>
   <div class="bigpts"><b id="bigp">${nf(S.pts)}</b><span>نقطة ⭐</span></div>
   <div><span class="lvl">${level()}</span><span class="lvl">🏅 ${nf(doneN)} من ${nf(ORDER.length)} سورة</span>${S.streak > 1 ? `<span class="lvl">🔥 ${nf(S.streak)} أيام</span>` : ''}</div>${goal}</div>
-  ${banner}${curCard}
+  ${banner}<div class="qrow"><button class="btn" data-act="toshop">🛍️ المتجر</button><button class="btn ghost" data-act="toalbum">📒 الألبوم</button></div>${compHtml()}${lantHtml()}${curCard}
   <div class="sec">خريطة الرحلة 🗺️ (من تحت لفوق)</div>${mapHtml()}`;
 }
 function surahView() {
   const s = BY[V.sid], m = memCount(s.id), done = S.done[s.id];
   return topbar(s.name, 'home') + `<div class="card"><b>${nf(m)} من ${nf(s.verses.length)} آيات محفوظة</b><div class="bar" style="background:#f1ead2;margin-top:8px"><i style="width:${m / s.verses.length * 100}%;background:var(--g)"></i></div></div>
   <div id="player"></div>
+  <button class="btn block" style="margin-bottom:10px" data-act="echo">🎧 ردّد ورا الشيخ (من غير ما تدوس كتير)</button>
   <button class="btn coral block" style="margin-bottom:10px" data-act="recite">🎤 سمّع السورة كلها بالمايك</button>
   ${done ? `<div class="banner" style="margin:0 0 12px">🏅 سورة محفوظة! أحسنت</div>` : `<button class="btn gold block" style="margin-bottom:12px" data-act="surahmem">🏅 حفظت السورة كلها — سمّعها لبابا (+٥)</button>`}
   <div class="sec">أو تمرّن آية آية</div>
@@ -317,7 +489,7 @@ function surahView() {
 }
 function ayahView() {
   const s = BY[V.sid], v = s.verses.find(x => x.id === V.aid), w = words(v.text);
-  const tabs = ['🎤 سمّع', '🔁 ردّد', '❓ ناقصة', '🔀 رتّب', '👨 بابا'];
+  const tabs = ['🎤 سمّع', '🔁 ردّد', '❓ ناقصة', '🔀 رتّب', '👨 بابا', '🫧 فقاعات'];
   let body = '';
   if (V.tab === 0) {
     body = `<div id="micbox"></div>`;
@@ -334,6 +506,8 @@ function ayahView() {
       <div class="opts">${q.opts.map((o, i) => `<button class="opt ${q.res[i] || ''}" data-act="pick" data-i="${i}">${esc(o)}</button>`).join('')}</div>
       ${q.done ? `<button class="btn block" style="margin-top:12px" data-act="newq">سؤال جديد ➜</button>` : ''}`;
     }
+  } else if (V.tab === 5) {
+    body = bubHtml();
   } else if (V.tab === 3) {
     if (w.length < 2) body = `<div class="card">آية قصيرة جدًا! جرّب التمرين التالي 👉</div>`;
     else {
@@ -380,6 +554,10 @@ function parentView() {
   <div class="row2"><label class="btn ghost sm">⭐ جملة المرحلة/حفظ السورة<input type="file" id="ck_stage" accept="audio/*" hidden></label><span>${S.cheerK && S.cheerK.stage ? '✅' : '—'}</span></div>
   <div class="row2"><label class="btn ghost sm">🎁 جملة الهدية<input type="file" id="ck_gift" accept="audio/*" hidden></label><span>${S.cheerK && S.cheerK.gift ? '✅' : '—'}</span></div>
   <button class="btn ghost sm" data-act="cfclear">🗑 مسح الملفات المحمّلة</button></div>
+  <div class="card"><h3>🛍️ متجر عزوز</h3><p class="small" style="margin:4px 0 8px">لكل لعبة مستوى (نقاط). لما يوصل للمستوى ويكون عنده هدية، يختارها بنفسه.</p>
+  ${S.shop.map(it => `<div class="row2"><input type="text" data-sf="e" data-id="${it.id}" value="${esc(it.e)}" style="width:52px;text-align:center"><input type="text" data-sf="n" data-id="${it.id}" value="${esc(it.n)}" style="flex:1"><input type="number" data-sf="c" data-id="${it.id}" value="${it.c}" style="width:78px" inputmode="numeric"><button class="btn ghost sm" data-act="shopdel" data-id="${it.id}">🗑</button></div>`).join('')}
+  <div class="row2"><button class="btn ghost sm block" data-act="shopadd">➕ لعبة</button><button class="btn sm block" data-act="shopsave">حفظ المتجر</button></div></div>
+  <div class="card"><h3>🎁 اختيارات ${esc(S.name)}</h3>${S.shop.filter(it => it.st === 1).map(it => `<div class="row2"><span style="flex:1">${esc(it.e)} ${esc(it.n)}</span><button class="btn gold sm" data-act="shopdone" data-id="${it.id}">اشتريتها ✔</button></div>`).join('') || '<span class="small">لا يوجد اختيارات بانتظارك</span>'}</div>
   <div class="card"><h3>الهدايا 🎁</h3><p style="margin:6px 0">هدايا جاهزة للتسليم: <b>${nf(pg)}</b> · سُلّم منها: ${nf(S.gd)}</p><button class="btn gold block sm" data-act="give2">سلّمت هدية ✔</button></div>
   <div class="card"><h3>علّم سورة محفوظة مسبقًا (بدون نقاط)</h3><div class="row2" style="margin-top:8px"><select id="presel" style="flex:1;padding:10px;border-radius:12px;border:2px solid var(--line);font:inherit">${opts}</select><button class="btn sm" data-act="premark">تعليم</button></div></div>
   <div class="sec">تعديل النقاط يدويًا</div>
@@ -458,7 +636,7 @@ function fxHtml(ci) {
 }
 function decoHtml(ci, H) {
   const set = [['🌼', '🌷', '🌳'], ['🌲', '🍄', '🌿'], ['🌲', '🪨', '⛰️'], ['⭐', '✨', '🌙']][ci], out = [];
-  for (let y = 40, k = 0; y < H - 30; y += 118, k++) out.push(`<i class="dc" style="top:${y}px;${k % 2 ? 'right' : 'left'}:${Math.round(2 + Math.random() * 5)}%;font-size:${24 + Math.round(Math.random() * 10)}px;animation-delay:-${(Math.random() * 4).toFixed(1)}s">${set[k % 3]}</i>`);
+  for (let y = 40, k = 0; y < H - 30; y += Math.round(118 * SC()), k++) out.push(`<i class="dc" style="top:${y}px;${k % 2 ? 'right' : 'left'}:${Math.round(2 + Math.random() * 5)}%;font-size:${Math.round((26 + Math.random() * 12) * SC())}px;animation-delay:-${(Math.random() * 4).toFixed(1)}s">${set[k % 3]}</i>`);
   return out.join('');
 }
 const CHAPS = [
@@ -466,22 +644,39 @@ const CHAPS = [
   {t:'الغابة السحرية', e:'🌳', n:9, bg:'#c6e8dc', img:'img/ch2.jpg'},
   {t:'جبال الشروق', e:'⛰️', n:9, bg:'#f6dccf', img:'img/ch3.jpg'},
   {t:'سماء النجوم', e:'🌙', n:9, bg:'#243468', img:'img/ch4.jpg', night:true}];
+function SC() { const w = window.innerWidth; return w >= 1100 ? 1.5 : w >= 700 ? 1.25 : 1; }
+const ZC = [['#cfeeb0', '#a9de80', '#bfe898', '#b88a4e', '#f4e2b0'], ['#b4ddcb', '#8dcab0', '#a3d6bf', '#8a6b4a', '#e8d3a6'], ['#f6d9c3', '#edbf9e', '#f3cdb1', '#a8744a', '#f3e0be'], ['#1d2b63', '#27388a', '#223179', '#5a68b8', '#aab6f2']];
+const svgUri = x => 'url("data:image/svg+xml,' + encodeURIComponent(x) + '")';
+const TUFT = c => `<path d="M0 0 q-3 -9 -6 -13 M0 0 q0 -11 0 -15 M0 0 q3 -9 6 -13" stroke="${c}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+const SHP = [
+  [k => TUFT('#6fb04a'), k => `<path d="M0 4 v10" stroke="#6fb04a" stroke-width="2"/><g fill="${['#ff8fb3', '#fff', '#ffd54a'][k % 3]}"><circle cx="-4" r="3.2"/><circle cx="4" r="3.2"/><circle cy="-4" r="3.2"/><circle cy="4" r="3.2"/></g><circle r="2.3" fill="#ff9f1c"/>`, k => `<ellipse rx="7" ry="4.5" fill="#cfd6c8"/><ellipse cx="-2" cy="-1.5" rx="3" ry="1.6" fill="#e7ece1"/>`],
+  [k => `<g fill="#58a883"><ellipse cy="-7" rx="3" ry="8"/><ellipse cx="-6" cy="-4" rx="2.6" ry="6" transform="rotate(-35 -6 -4)"/><ellipse cx="6" cy="-4" rx="2.6" ry="6" transform="rotate(35 6 -4)"/></g>`, k => `<path d="M-8 0 a8 7 0 0 1 16 0z" fill="#e8574a"/><rect x="-2.5" width="5" height="7" rx="2" fill="#fff3e0"/><circle cx="-3" cy="-3" r="1.4" fill="#fff"/><circle cx="3" cy="-4" r="1.2" fill="#fff"/>`, k => `<path d="M0 0 q8 -4 12 -14 q-12 2 -12 14z" fill="#7bc79f"/>`],
+  [k => `<ellipse rx="9" ry="6" fill="#b9aea0"/><ellipse cx="-3" cy="-2" rx="4" ry="2" fill="#d6cdc0"/>`, k => `<path d="M-12 0 L0 -18 L12 0z" fill="#c98a6a"/><path d="M-4.6 -11 L0 -18 L4.6 -11 L0 -8z" fill="#fff"/>`, k => TUFT('#b59a4a')],
+  [k => `<path d="M0 -6 L1.8 -1.8 L6 0 L1.8 1.8 L0 6 L-1.8 1.8 L-6 0 L-1.8 -1.8z" fill="#ffe27a"/>`, k => `<circle r="1.8" fill="#fff" opacity=".85"/>`, k => `<path d="M0 -4v8M-4 0h8" stroke="#cfd8ff" stroke-width="1.6" stroke-linecap="round"/>`]];
+function zoneBg(ci, sc) {
+  const c = ZC[ci], P = [[20, 30], [90, 14], [170, 42], [222, 112], [62, 96], [132, 124], [30, 172], [104, 204], [182, 186], [216, 232], [72, 236], [150, 72]];
+  const hills = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="none"><path d="M0 110 Q100 40 200 100 T400 90 V300 H0Z" fill="${c[1]}" opacity=".55"/><path d="M0 205 Q110 140 230 200 T400 185 V300 H0Z" fill="${c[2]}" opacity=".7"/></svg>`;
+  const sc2 = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">${P.map((p, k) => `<g transform="translate(${p[0]} ${p[1]}) scale(${(1 + (k % 3) * .15).toFixed(2)})">${SHP[ci][k % 3](k)}</g>`).join('')}</svg>`;
+  return `background-color:${c[0]};background-image:${svgUri(sc2)},${svgUri(hills)};background-size:${Math.round(240 * sc)}px,100% ${Math.round(300 * sc)}px;background-repeat:repeat,repeat-y;--pe:${c[3]};--pi:${c[4]}`;
+}
+const WK = [['🐑', '🐇'], ['🦌', '🐿️'], ['🐐', '🐑'], ['🦉', '🦇']], GATE = ['🏡', '⛺', '🏰', '🚀'];
 function mapHtml() {
-  const cur = ORDER.find(i => !S.done[i]); let start = 0, out = [];
+  const sc = SC(), cur = ORDER.find(i => !S.done[i]); let start = 0, out = [];
   CHAPS.forEach((c, ci) => {
     const ids = ORDER.slice(start, start + c.n); start += c.n; if (!ids.length) return;
-    const H = ids.length * 96 + 50, pts = [[50, H]];
+    const STEP = 96 * sc, H = Math.round(ids.length * STEP + 80 * sc), pts = [[50, H]];
     const nodes = ids.map((id, k) => {
-      const x = 50 + 27 * Math.sin(k * 1.25 + ci * 1.7), y = H - 58 - k * 96; pts.push([x, y]);
+      const x = 50 + 27 * Math.sin(k * 1.25 + ci * 1.7), y = Math.round(H - 64 * sc - k * STEP); pts.push([x, y]);
       const done = S.done[id], isCur = id === cur, lock = !done && !isCur && !S.openAll;
-      return `<button class="node ${done ? 'done' : isCur ? 'cur' : lock ? 'lock' : ''}" style="left:${x}%;top:${y}px" data-act="surah" data-id="${id}" ${isCur ? 'id="mapcur"' : ''}>${isCur ? '<i class="orb"></i><span class="avatar">' + avatarHtml() + '</span>' : ''}<span class="c">${done ? '🏅' : lock ? '🔒' : nf(ORDER.indexOf(id) + 1)}</span><span class="l">${esc(BY[id].name)}</span></button>`;
+      return `<button class="node ${done ? 'done' : isCur ? 'cur' : lock ? 'lock' : ''}" style="left:${x}%;top:${y}px" data-act="surah" data-id="${id}" ${isCur ? 'id="mapcur"' : ''}>${isCur ? '<i class="orb"></i><span class="avatar">' + avatarHtml() + '</span>' : ''}<span class="c">${done ? (STK[ORDER.indexOf(id)] || '🏅') : lock ? '🔒' : nf(ORDER.indexOf(id) + 1)}</span><span class="l">${esc(BY[id].name)}</span></button>`;
     }).join('');
     pts.push([50, 0]);
     let d = 'M' + pts[0].join(' ');
     for (let i = 1; i < pts.length - 1; i++) { const m = [(pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2]; d += ` Q${pts[i].join(' ')} ${m.join(' ')}`; }
     d += ' L' + pts[pts.length - 1].join(' ');
     const dn = ids.filter(i => S.done[i]).length;
-    out.unshift(`<section class="chap" style="--bg:${c.bg}"><div class="ban"><img src="${c.img}" alt="" loading="lazy" onerror="this.remove()"><div class="fx">${fxHtml(ci)}</div><div class="cnt2">${nf(dn)} / ${nf(ids.length)} ✅</div><div class="rib">${c.e} الفصل ${nf(ci + 1)} · ${c.t}</div></div><div class="zone ${c.night ? 'night' : ''}" style="height:${H}px">${decoHtml(ci, H)}<svg class="pth" viewBox="0 0 100 ${H}" preserveAspectRatio="none"><path d="${d}"/><path class="d" d="${d}"/></svg>${nodes}</div></section>`);
+    const wk = [0, 1].map(j => `<i class="wk" style="top:${Math.round(H * (j ? .62 : .27))}px;font-size:${Math.round(30 * sc)}px;animation-duration:${50 + j * 17}s;animation-delay:-${j * 23}s">${WK[ci][j]}</i>`).join('');
+    out.unshift(`<section class="chap" style="--bg:${c.bg}"><div class="ban"><img src="${c.img}" alt="" loading="lazy" onerror="this.remove()"><div class="fx">${fxHtml(ci)}</div><div class="cnt2">${nf(dn)} / ${nf(ids.length)} ✅</div><div class="rib">${c.e} الفصل ${nf(ci + 1)} · ${c.t}</div></div><div class="zone ${c.night ? 'night' : ''}" style="height:${H}px;${zoneBg(ci, sc)}">${ci === 0 || ci === 2 ? '<i class="rays"></i>' : ''}<i class="gate" style="font-size:${Math.round(56 * sc)}px">${GATE[ci]}</i>${decoHtml(ci, H)}${wk}<svg class="pth" viewBox="0 0 100 ${H}" preserveAspectRatio="none"><path class="e" style="stroke-width:${Math.round(34 * sc)}px" d="${d}"/><path class="i" style="stroke-width:${Math.round(24 * sc)}px" d="${d}"/><path class="d" style="stroke-width:${Math.round(4 * sc)}px" d="${d}"/></svg>${nodes}</div></section>`);
   });
   return out.join('');
 }
@@ -513,7 +708,7 @@ function scoreText(targetNorm, heardNorm) {
   return {score: Math.max(ws, cs), flags};
 }
 let rec = null;
-function stopRec() { try { if (sheikhAu) sheikhAu.pause(); } catch (e) {} if (rec) { try { rec.onend = null; rec.abort(); } catch (e) {} rec = null; } }
+function stopRec() { try { if (sheikhAu) sheikhAu.pause(); } catch (e) {} if (V.echo) V.echo.run = false; try { if (echoRec) echoRec.abort(); } catch (e) {} echoRec = null; if (rec) { try { rec.onend = null; rec.abort(); } catch (e) {} rec = null; } }
 function micTarget() {
   const s = BY[V.sid];
   if (V.mic && V.mic.cv) return s.verses.find(x => x.id === V.mic.cv).text;
@@ -624,10 +819,11 @@ function render() {
   if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; }
   const a = $('#app');
   stopRec();
-  a.innerHTML = V.v === 'home' ? homeView() : V.v === 'surah' ? surahView() : V.v === 'ayah' ? ayahView() : V.v === 'recite' ? reciteView() : parentView();
+  a.innerHTML = V.v === 'home' ? homeView() : V.v === 'surah' ? surahView() : V.v === 'ayah' ? ayahView() : V.v === 'recite' ? reciteView() : V.v === 'echo' ? echoView() : V.v === 'shop' ? shopView() : V.v === 'album' ? albumView() : parentView();
   if ((V.v === 'ayah' && V.tab === 0) || V.v === 'recite') micUI();
+  if (V.v === 'echo') echoUI();
   if (V.v === 'surah') mountPlayer();
-  if (pendingReward) { pendingReward = false; cheer('عندك هدية عند بابا! يلا بينا!', 'gift'); celebrate('🎁', 'أحسنت يا ' + S.name + '!', 'جمعت ' + nf(S.every) + ' نقطة — عندك هدية عند بابا 🎉'); }
+  if (pendingReward) { pendingReward = false; chestOpen(); }
   if (V._lv !== V.v) { window.scrollTo(0, 0); V._lv = V.v; }
   if (V.v === 'home') setTimeout(animateAvatar, 400);
 }
@@ -678,7 +874,7 @@ async function mountPlayer() {
 
 /* ---------- ayah practice setup ---------- */
 function openAyah(aid) {
-  V.v = 'ayah'; V.aid = aid; V.tab = 1; V.rep = 0; V.cover = 0; V.mic = {state:'idle', show:false, fails:0}; newQ(); newOrd(); render();
+  V.v = 'ayah'; V.aid = aid; V.tab = 1; V.rep = 0; V.cover = 0; V.mic = {state:'idle', show:false, fails:0}; newQ(); newOrd(); newBub(); render();
 }
 function newQ() {
   const v = BY[V.sid].verses.find(x => x.id === V.aid), w = words(v.text);
@@ -698,7 +894,7 @@ function completeSurah(sid, award) {
   BY[sid].verses.forEach(v => S.ay[sid + ':' + v.id] = 2);
   if (S.done[sid]) return;
   S.done[sid] = true;
-  if (award) { addPts(5, 'حفظ سورة ' + BY[sid].name, {noCheer: true}); cheer('ما شاء الله! حفظت السورة! وعدّيت المرحلة اللي بعدها يا بطل!', 'stage'); celebrate('🏅', 'حفظت سورة ' + BY[sid].name + '!', 'ما شاء الله! +٥ نقاط'); }
+  if (award) { addPts(5, 'حفظ سورة ' + BY[sid].name, {noCheer: true}); cheer('ما شاء الله! حفظت السورة! وعدّيت المرحلة اللي بعدها يا بطل!', 'stage'); (() => { const k = compStage(); let ev = ''; if (k > (S.compStage || 0)) { S.compStage = k; ev = ' — وصاحبك كبر وبقى ' + COMP[k][1]; } celebrate(STK[ORDER.indexOf(sid)] || '🏅', 'حفظت سورة ' + BY[sid].name + '!', 'ملصق جديد في ألبومك! +٥ نقاط' + ev); })(); }
   save();
 }
 function markMem() {
@@ -726,6 +922,20 @@ document.addEventListener('click', async e => {
     case 'micstart': V.mic.coach = false; V.mic.tok = (V.mic.tok || 0) + 1; startMic(); break;
     case 'coachhear': coachStart(V.mic.cv || (V.v === 'recite' ? BY[V.sid].verses[0].id : V.aid)); break;
     case 'recswap': { const k = Object.keys(RECS); S.rec = k[(k.indexOf(S.rec) + 1) % k.length]; save(); toast('القارئ: ' + RECS[S.rec].n); if ($('#micbox')) micUI(); else if (V.v === 'surah') mountPlayer(); else render(); break; }
+    case 'echo': V.v = 'echo'; V.echo = null; render(); echoRun(V.sid); break;
+    case 'echostop': stopRec(); V.v = 'surah'; render(); break;
+    case 'backsurah': stopRec(); V.v = 'surah'; render(); break;
+    case 'toshop': $('#layer').innerHTML = ''; V.v = 'shop'; render(); break;
+    case 'toalbum': V.v = 'album'; render(); break;
+    case 'comp': case 'sticker': el.classList.remove('jump'); void el.offsetWidth; el.classList.add('jump'); cheer(); break;
+    case 'chestopen': { let conf = ''; const em = ['⭐', '🌟', '🎉', '✨', '🎁']; for (let i = 0; i < 30; i++) conf += `<span class="conf" style="left:${Math.random() * 95}%;animation-delay:${Math.random() * 1.2}s">${em[i % 5]}</span>`; const can = shopAv(); beep(WIN); cheer('عندك هدية عند بابا! يلا بينا!', 'gift'); $('#layer').innerHTML = `<div class="ov"><div class="modal">${conf}<div class="em" style="font-size:90px;animation:jmp .8s">✨🎁✨</div><h2>فتحت الصندوق يا ${esc(S.name)}!</h2><p>${can ? 'اختار لعبتك من المتجر' : 'روح لبابا واطلب هديتك'}</p>${can ? '<button class="btn gold block" data-act="toshop">🛍️ المتجر</button>' : ''}<button class="btn ghost block" style="margin-top:8px" data-act="closeov">بعدين</button></div></div>`; break; }
+    case 'shoppick': { const it = S.shop.find(x => x.id === +d.id); if (!it || it.st || S.pts < it.c || pendingGifts() < 1) break; it.st = 1; S.gd++; save(); cheer('عندك هدية عند بابا! يلا بينا!', 'gift'); celebrate(it.e, 'اخترت ' + it.n + '!', 'بابا هيجيبها لك قريب 🎉'); render(); break; }
+    case 'shopadd': collectShop(); S.shop.push({id: S.shopNext++, e: '🎁', n: 'لعبة جديدة', c: Math.max(30, ...S.shop.map(x => x.c)) + 30, st: 0}); save(); render(); break;
+    case 'shopdel': collectShop(); S.shop = S.shop.filter(x => x.id !== +d.id); save(); render(); break;
+    case 'shopsave': collectShop(); save(); toast('تم حفظ المتجر ✔'); render(); break;
+    case 'shopdone': { const it = S.shop.find(x => x.id === +d.id); if (it) { it.st = 2; save(); toast('تم ✔'); render(); } break; }
+    case 'bubpop': { const b = V.bub, i = +d.i; if (!b || b.done || b.popped[i]) break; if (b.w[i] === b.w[b.idx]) { b.popped[i] = 1; b.idx++; beep(OK); if (b.idx === b.w.length) { b.done = true; const k = V.sid + ':' + V.aid; if (!stOf(V.sid, V.aid)) { S.ay[k] = 1; save(); } toast('أحسنت! 🌟'); beep(WIN); cheer('أحسنت يا بطل!'); } render(); } else { el.classList.add('shake'); beep(BAD); setTimeout(() => el.classList.remove('shake'), 400); } break; }
+    case 'newbub': newBub(); render(); break;
     case 'clipplay': playClip(+d.i); break;
     case 'cliptag': { const k = d.k === 'gift' ? 'giftClip' : d.k === 'stage' ? 'stageClip' : 'retryClip', i = +d.i; S[k] = S[k] === i ? -1 : i; if (S[k] === i) { for (const o of ['giftClip', 'stageClip', 'retryClip']) if (o !== k && S[o] === i) S[o] = -1; S.clipOff = S.clipOff || {}; S.clipOff[i] = false; } save(); render(); break; }
     case 'clipoff': { S.clipOff = S.clipOff || {}; S.clipOff[+d.i] = !S.clipOff[+d.i]; save(); render(); break; }
@@ -776,6 +986,7 @@ document.addEventListener('change', async e => {
   if (t.id === 'ck_stage' || t.id === 'ck_gift') { const k = t.id.slice(3); if (t.files[0]) { await putAudio('cheerK_' + k, t.files[0]); S.cheerK = S.cheerK || {}; S.cheerK[k] = 1; save(); toast('تم ✔'); render(); } }
 });
 document.addEventListener('click', e => { const h = e.target.closest && e.target.closest('.heroav'); if (h) { h.classList.remove('jump'); void h.offsetWidth; h.classList.add('jump'); cheer(); } });
+let _sb = SC(); window.addEventListener('resize', () => { if (SC() !== _sb) { _sb = SC(); if (V.v === 'home') render(); } });
 render();
 </script>
 </body>
