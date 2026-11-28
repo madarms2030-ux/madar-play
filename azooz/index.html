@@ -607,8 +607,9 @@ async function cheer(tx, kind) {
   if (ids.length) {
     try { const b = await getAudio('cheer' + ids[Math.floor(Math.random() * ids.length)]); if (b) { const au = new Audio(URL.createObjectURL(b)); await au.play(); return; } } catch (e) {}
   }
-  if (!kind) { const pool = CLIPS.map((_, i) => i).filter(i => i !== S.giftClip && i !== S.stageClip && i !== S.retryClip && !(S.clipOff || {})[i]); if (pool.length && await playClip(pool[Math.floor(Math.random() * pool.length)])) return; }
-  speak(tx || PHR[Math.floor(Math.random() * PHR.length)]);
+  if (kind === 'retry') return;
+  const pool = CLIPS.map((_, i) => i).filter(i => i !== S.giftClip && i !== S.stageClip && i !== S.retryClip && !(S.clipOff || {})[i]);
+  if (pool.length) await playClip(pool[Math.floor(Math.random() * pool.length)]);
 }
 let mr = null, mchunks = [];
 async function recStart(i) {
