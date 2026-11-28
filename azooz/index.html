@@ -173,7 +173,7 @@ const today = () => new Date().toLocaleDateString('en-CA');
 const KEY = 'azooz-quran-v1';
 function defaults() {
   return { name:'عزوز', pin:'1234', pts:0, ay:{}, done:{}, sound:true, streak:0, last:'',
-    every:30, gd:0, openAll:false, thr:60, voice:true, cheer:{}, cheerK:{}, rec:'husary', giftClip:-1, stageClip:-1, clipOff:{}, avId:0,
+    every:30, gd:0, openAll:false, thr:60, voice:true, cheer:{}, cheerK:{}, rec:'husary', giftClip:-1, stageClip:-1, retryClip:-1, clipOff:{}, clipInit:0, avId:0,
     daily:{date:'', once:{}}, log:[] };
 }
 let S = (function () {
@@ -184,6 +184,7 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e
 function ensureDay() {
   if (S.daily.date !== today()) S.daily = {date:today(), once:{}};
 }
+if (S.clipInit !== 2) { S.clipInit = 2; S.stageClip = 8; S.clipOff = Object.assign({6: true, 7: true}, S.clipOff || {}); save(); }
 ensureDay();
 
 /* ---------- sounds ---------- */
@@ -372,8 +373,8 @@ function parentView() {
   <button class="btn block" style="margin-top:8px" data-act="psave">حفظ الإعدادات</button></div>
   <div class="card"><h3>🎙️ أصوات تشجيع بصوتك</h3><p class="small" style="margin:4px 0 8px">سجّل جمل مثل «أحسنت يا بطل!» «ما شاء الله عليك!» — يسمعها عزوز بصوت بابا. بدونها تشتغل أصوات الجهاز.</p>
   ${[0, 1, 2, 3].map(i => `<div class="row2"><span style="flex:1">جملة ${nf(i + 1)} ${S.cheer[i] ? '✅' : '—'}</span><button class="btn ${V.recIdx === i ? 'coral' : 'ghost'} sm" data-act="${V.recIdx === i ? 'recstop' : 'recgo'}" data-i="${i}">${V.recIdx === i ? '⏹ أوقف' : '🎙️ سجّل'}</button>${S.cheer[i] ? `<button class="btn ghost sm" data-act="recplay" data-i="${i}">▶</button><button class="btn ghost sm" data-act="recdel" data-i="${i}">🗑</button>` : ''}</div>`).join('')}</div>
-  <div class="card"><h3>🎧 أصوات التشجيع الجاهزة (مصري)</h3><p class="small" style="margin:4px 0 8px">اسمع كل صوت ▶ وحدّد اللي يناسب «الهدية» 🎁 أو «المرحلة» ⭐، وأوقف أي صوت 🔇 ما يعجبك. الباقي يشتغل عشوائيًا عند كل إنجاز.</p>
-  ${CLIPS.map((_, i) => `<div class="row2"><span style="flex:1">صوت ${nf(i + 1)} ${S.giftClip === i ? '🎁' : S.stageClip === i ? '⭐' : ''}</span><button class="btn ghost sm" data-act="clipplay" data-i="${i}">▶</button><button class="btn ${S.giftClip === i ? 'gold' : 'ghost'} sm" data-act="cliptag" data-k="gift" data-i="${i}">🎁</button><button class="btn ${S.stageClip === i ? 'gold' : 'ghost'} sm" data-act="cliptag" data-k="stage" data-i="${i}">⭐</button><button class="btn ghost sm" data-act="clipoff" data-i="${i}">${(S.clipOff || {})[i] ? '🔇' : '🔊'}</button></div>`).join('')}</div>
+  <div class="card"><h3>🎧 أصوات التشجيع الجاهزة (مصري)</h3><p class="small" style="margin:4px 0 8px">اسمع كل صوت ▶ وحدّد اللي يناسب «الهدية» 🎁 أو «المرحلة» ⭐ أو «قول تاني» 🔁 (تشتغل لما يغلط)، وأوقف أي صوت 🔇 ما يعجبك. الباقي يشتغل عشوائيًا عند كل إنجاز.</p>
+  ${CLIPS.map((_, i) => `<div class="row2"><span style="flex:1">صوت ${nf(i + 1)} ${S.giftClip === i ? '🎁' : S.stageClip === i ? '⭐' : S.retryClip === i ? '🔁' : ''}</span><button class="btn ghost sm" data-act="clipplay" data-i="${i}">▶</button><button class="btn ${S.giftClip === i ? 'gold' : 'ghost'} sm" data-act="cliptag" data-k="gift" data-i="${i}">🎁</button><button class="btn ${S.stageClip === i ? 'gold' : 'ghost'} sm" data-act="cliptag" data-k="stage" data-i="${i}">⭐</button><button class="btn ${S.retryClip === i ? 'gold' : 'ghost'} sm" data-act="cliptag" data-k="retry" data-i="${i}">🔁</button><button class="btn ghost sm" data-act="clipoff" data-i="${i}">${(S.clipOff || {})[i] ? '🔇' : '🔊'}</button></div>`).join('')}</div>
   <div class="card"><h3>🔊 أصوات ElevenLabs (مصري)</h3><p class="small" style="margin:4px 0 8px">حمّل ملفات mp3 اللي ولّدناها (تتخزّن في جهاز عزوز).</p>
   <div class="row2"><label class="btn sm">➕ جمل عامة (عدّة ملفات)<input type="file" id="cf" accept="audio/*" multiple hidden></label><span class="small">${nf(Object.keys(S.cheer).filter(k => +k >= 100).length)} ملف</span></div>
   <div class="row2"><label class="btn ghost sm">⭐ جملة المرحلة/حفظ السورة<input type="file" id="ck_stage" accept="audio/*" hidden></label><span>${S.cheerK && S.cheerK.stage ? '✅' : '—'}</span></div>
@@ -418,17 +419,17 @@ function speak(tx) {
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   } catch (e) {}
 }
-const CLIPS = ['audio/c1.mp3', 'audio/c2.mp3', 'audio/c3.mp3', 'audio/c4.mp3', 'audio/c5.mp3', 'audio/c6.mp3'];
+const CLIPS = ['audio/c1.mp3', 'audio/c2.mp3', 'audio/c3.mp3', 'audio/c4.mp3', 'audio/c5.mp3', 'audio/c6.mp3', 'audio/c7.mp3', 'audio/c8.mp3', 'audio/c9.mp3'];
 function playClip(i) { return new Promise(res => { try { const a = new Audio(CLIPS[i]); a.onerror = () => res(false); a.play().then(() => res(true)).catch(() => res(false)); } catch (e) { res(false); } }); }
 async function cheer(tx, kind) {
   if (!S.voice) return;
-  { const ci = kind === 'gift' ? S.giftClip : kind === 'stage' ? S.stageClip : -1; if (ci >= 0 && await playClip(ci)) return; }
+  { const ci = kind === 'gift' ? S.giftClip : kind === 'stage' ? S.stageClip : kind === 'retry' ? S.retryClip : -1; if (ci >= 0 && await playClip(ci)) return; }
   if (kind && S.cheerK && S.cheerK[kind]) { try { const b = await getAudio('cheerK_' + kind); if (b) { await new Audio(URL.createObjectURL(b)).play(); return; } } catch (e) {} }
   const ids = Object.keys(S.cheer || {});
   if (ids.length) {
     try { const b = await getAudio('cheer' + ids[Math.floor(Math.random() * ids.length)]); if (b) { const au = new Audio(URL.createObjectURL(b)); await au.play(); return; } } catch (e) {}
   }
-  if (!kind) { const pool = CLIPS.map((_, i) => i).filter(i => i !== S.giftClip && i !== S.stageClip && !(S.clipOff || {})[i]); if (pool.length && await playClip(pool[Math.floor(Math.random() * pool.length)])) return; }
+  if (!kind) { const pool = CLIPS.map((_, i) => i).filter(i => i !== S.giftClip && i !== S.stageClip && i !== S.retryClip && !(S.clipOff || {})[i]); if (pool.length && await playClip(pool[Math.floor(Math.random() * pool.length)])) return; }
   speak(tx || PHR[Math.floor(Math.random() * PHR.length)]);
 }
 let mr = null, mchunks = [];
@@ -601,9 +602,10 @@ function startMic() {
       micUI(); micPassed(); return;
     }
     M.fails = (M.fails || 0) + 1; M.coach = false; micUI();
+    if (S.retryClip >= 0) cheer(null, 'retry');
     if (M.fails < 3) {
       const cv = V.v === 'recite' ? (M.cv || weakVerse(best.flags)) : V.aid, tok = M.tok = (M.tok || 0) + 1;
-      setTimeout(() => { if (V.mic === M && M.tok === tok && M.state === 'result' && !M.pass) coachStart(cv); }, 1800);
+      setTimeout(() => { if (V.mic === M && M.tok === tok && M.state === 'result' && !M.pass) coachStart(cv); }, S.retryClip >= 0 ? 3600 : 1800);
     }
   };
   try { rec.start(); } catch (e) { M.state = 'idle'; M.err = 'تعذّر تشغيل المايك'; micUI(); }
@@ -725,7 +727,7 @@ document.addEventListener('click', async e => {
     case 'coachhear': coachStart(V.mic.cv || (V.v === 'recite' ? BY[V.sid].verses[0].id : V.aid)); break;
     case 'recswap': { const k = Object.keys(RECS); S.rec = k[(k.indexOf(S.rec) + 1) % k.length]; save(); toast('القارئ: ' + RECS[S.rec].n); if ($('#micbox')) micUI(); else if (V.v === 'surah') mountPlayer(); else render(); break; }
     case 'clipplay': playClip(+d.i); break;
-    case 'cliptag': { const k = d.k === 'gift' ? 'giftClip' : 'stageClip', i = +d.i; S[k] = S[k] === i ? -1 : i; if (S.giftClip === S.stageClip) { if (k === 'giftClip') S.stageClip = -1; else S.giftClip = -1; } save(); render(); break; }
+    case 'cliptag': { const k = d.k === 'gift' ? 'giftClip' : d.k === 'stage' ? 'stageClip' : 'retryClip', i = +d.i; S[k] = S[k] === i ? -1 : i; if (S[k] === i) { for (const o of ['giftClip', 'stageClip', 'retryClip']) if (o !== k && S[o] === i) S[o] = -1; S.clipOff = S.clipOff || {}; S.clipOff[i] = false; } save(); render(); break; }
     case 'clipoff': { S.clipOff = S.clipOff || {}; S.clipOff[+d.i] = !S.clipOff[+d.i]; save(); render(); break; }
     case 'cfclear': { for (const k of Object.keys(S.cheer)) if (+k >= 100) { await delAudio('cheer' + k); delete S.cheer[k]; } for (const k of ['stage', 'gift']) { await delAudio('cheerK_' + k); } S.cheerK = {}; save(); render(); break; }
     case 'micstop': if (rec) { try { rec.stop(); } catch (er) {} } break;
