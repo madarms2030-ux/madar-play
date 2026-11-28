@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<!-- v9-elevenlabs-only -->
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -239,21 +240,9 @@ if (S.clipInit !== 2) { S.clipInit = 2; S.stageClip = 8; S.clipOff = Object.assi
 ensureDay();
 
 /* ---------- sounds ---------- */
+try{if(window.speechSynthesis)speechSynthesis.cancel();navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));window.caches&&caches.keys().then(k=>k.forEach(x=>caches.delete(x)));}catch(e){}
 let ac;
-function beep(freqs, dur = .12) {
-  return; /* no synthetic tones: only recorded voices */
-  try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    freqs.forEach((f, i) => {
-      const o = ac.createOscillator(), g = ac.createGain();
-      o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(ac.destination);
-      const t = ac.currentTime + i * dur;
-      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.25, t + .02);
-      g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-      o.start(t); o.stop(t + dur + .03);
-    });
-  } catch (e) {}
-}
+function beep() { /* no synthetic tones */ }
 const WIN = [523, 659, 784, 1047], OK = [660, 880], BAD = [200, 160];
 
 /* ---------- audio storage (IndexedDB, local only) ---------- */
@@ -589,25 +578,14 @@ function animateAvatar() {
 }
 const PHR = ['أحسنت يا بطل!', 'ممتاز يا عزوز! شاطر قوي!', 'برافو عليك يا حبيبي!', 'إنت بتتقدّم يا بطل، كمّل كده!', 'مستواك بيعلى كل يوم!', 'عظمة عظمة يا عزوز!'];
 const RECS = {husary:{n:'الشيخ الحصري', f:'Husary_128kbps'}, minshawi:{n:'الشيخ المنشاوي', f:'Minshawy_Murattal_128kbps'}, muallim:{n:'الحصري (معلّم)', f:'Husary_Muallim_128kbps'}};
-function speak(tx) {
-  try {
-    if (!('speechSynthesis' in window)) return;
-    const vs = speechSynthesis.getVoices(), ar = vs.filter(x => /^ar/i.test(x.lang));
-    const v = ar.find(x => /maged|majed|hamed|male/i.test(x.name)) || ar[0];
-    const u = new SpeechSynthesisUtterance(tx); if (v) u.voice = v; u.lang = v ? v.lang : 'ar-SA'; u.rate = .95; u.pitch = 1.15;
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
-  } catch (e) {}
-}
 const CLIPS = ['audio/c1.mp3', 'audio/c2.mp3', 'audio/c3.mp3', 'audio/c4.mp3', 'audio/c5.mp3', 'audio/c6.mp3', 'audio/c7.mp3', 'audio/c8.mp3', 'audio/c9.mp3'];
 function playClip(i) { return new Promise(res => { try { const a = new Audio(CLIPS[i]); a.onerror = () => res(false); a.play().then(() => res(true)).catch(() => res(false)); } catch (e) { res(false); } }); }
 async function cheer(tx, kind) {
   if (!S.voice) return;
   { const ci = kind === 'gift' ? S.giftClip : kind === 'stage' ? S.stageClip : kind === 'retry' ? S.retryClip : -1; if (ci >= 0 && await playClip(ci)) return; }
   if (kind && S.cheerK && S.cheerK[kind]) { try { const b = await getAudio('cheerK_' + kind); if (b) { await new Audio(URL.createObjectURL(b)).play(); return; } } catch (e) {} }
-  const ids = Object.keys(S.cheer || {});
-  if (ids.length) {
-    try { const b = await getAudio('cheer' + ids[Math.floor(Math.random() * ids.length)]); if (b) { const au = new Audio(URL.createObjectURL(b)); await au.play(); return; } } catch (e) {}
-  }
+  { const ids = Object.keys(S.cheer || {}).filter(k => +k >= 100); /* only uploaded ElevenLabs files, never the old mic recordings */
+    if (ids.length && kind !== 'retry') { try { const b = await getAudio('cheer' + ids[Math.floor(Math.random() * ids.length)]); if (b) { await new Audio(URL.createObjectURL(b)).play(); return; } } catch (e) {} } }
   if (kind === 'retry') return;
   const pool = CLIPS.map((_, i) => i).filter(i => i !== S.giftClip && i !== S.stageClip && i !== S.retryClip && !(S.clipOff || {})[i]);
   if (pool.length) await playClip(pool[Math.floor(Math.random() * pool.length)]);
