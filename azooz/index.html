@@ -240,7 +240,7 @@ if (S.clipInit !== 2) { S.clipInit = 2; S.stageClip = 8; S.clipOff = Object.assi
 ensureDay();
 
 /* ---------- sounds ---------- */
-try{if(window.speechSynthesis)speechSynthesis.cancel();navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));window.caches&&caches.keys().then(k=>k.forEach(x=>caches.delete(x)));}catch(e){}
+try{if(window.speechSynthesis)speechSynthesis.cancel();navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister())).catch(()=>{});window.caches&&caches.keys().then(k=>k.forEach(x=>caches.delete(x)));}catch(e){}
 let ac;
 function beep() { /* no synthetic tones */ }
 const WIN = [523, 659, 784, 1047], OK = [660, 880], BAD = [200, 160];
@@ -424,6 +424,7 @@ function lantHtml() {
 const shopAv = () => (S.shop || []).some(it => it.st === 0 && S.pts >= it.c) && pendingGifts() > 0;
 function chestOpen() { beep(WIN); $('#layer').innerHTML = `<div class="ov"><div class="modal"><div class="chest" data-act="chestopen">🎁</div><h2>يا ${esc(S.name)}، جمعت ${nf(S.every)} نقطة!</h2><p>اضغط على الصندوق وافتحه 👆</p></div></div>`; }
 function shopView() {
+  if (V.shopEdit) return topbar('تعديل الهدايا ✏️', 'home') + `<div class="card"><p style="margin:0 0 8px">غيّر الرمز والاسم وعدد النقاط لكل لعبة:</p>${S.shop.map(it => `<div class="row2"><input type="text" data-sf="e" data-id="${it.id}" value="${esc(it.e)}" style="width:52px;text-align:center"><input type="text" data-sf="n" data-id="${it.id}" value="${esc(it.n)}" style="flex:1"><input type="number" data-sf="c" data-id="${it.id}" value="${it.c}" style="width:78px" inputmode="numeric"><button class="btn ghost sm" data-act="shopdel" data-id="${it.id}">🗑</button></div>`).join('')}<div class="row2"><button class="btn ghost sm block" data-act="shopadd">➕ لعبة</button><button class="btn sm block" data-act="shopsave">حفظ ✔</button></div></div>`;
   const pg = pendingGifts(), items = (S.shop || []).slice().sort((a, b) => a.c - b.c);
   return topbar('متجر ' + S.name + ' 🛍️', 'home') + `<div class="card" style="text-align:center">${pg ? '🎁 عندك ' + nf(pg) + ' هدية — اختار لعبتك!' : 'اجمع نقاط وافتح الألعاب 🔓'}</div><div class="shopg">${items.map(it => {
     const ok = S.pts >= it.c; let act;
@@ -433,7 +434,7 @@ function shopView() {
     else if (ok) act = '<div class="tag">🔓 مفتوحة — استنّى هديتك</div>';
     else act = `<div class="bar" style="background:#f1ead2;margin-top:6px"><i style="width:${Math.min(100, S.pts / it.c * 100)}%;background:var(--g)"></i></div><div class="tag">🔒 محتاج ${nf(it.c)} ⭐</div>`;
     return `<div class="si ${ok && it.st === 0 ? 'ok' : it.st ? '' : 'lock'}"><div class="e">${esc(it.e)}</div><div class="nm">${esc(it.n)}</div>${act}</div>`;
-  }).join('')}</div>`;
+  }).join('')}</div><div style="text-align:center;margin:14px 0"><button class="btn ghost sm" data-act="shopedit">✏️ تعديل الهدايا (بابا)</button></div>`;
 }
 function albumView() {
   const n = doneCount();
@@ -905,14 +906,15 @@ document.addEventListener('click', async e => {
     case 'echo': V.v = 'echo'; V.echo = null; render(); echoRun(V.sid); break;
     case 'echostop': stopRec(); V.v = 'surah'; render(); break;
     case 'backsurah': stopRec(); V.v = 'surah'; render(); break;
-    case 'toshop': $('#layer').innerHTML = ''; V.v = 'shop'; render(); break;
+    case 'toshop': $('#layer').innerHTML = ''; V.v = 'shop'; V.shopEdit = false; render(); break;
     case 'toalbum': V.v = 'album'; render(); break;
     case 'comp': case 'sticker': el.classList.remove('jump'); void el.offsetWidth; el.classList.add('jump'); cheer(); break;
     case 'chestopen': { let conf = ''; const em = ['⭐', '🌟', '🎉', '✨', '🎁']; for (let i = 0; i < 30; i++) conf += `<span class="conf" style="left:${Math.random() * 95}%;animation-delay:${Math.random() * 1.2}s">${em[i % 5]}</span>`; const can = shopAv(); beep(WIN); cheer('عندك هدية عند بابا! يلا بينا!', 'gift'); $('#layer').innerHTML = `<div class="ov"><div class="modal">${conf}<div class="em" style="font-size:90px;animation:jmp .8s">✨🎁✨</div><h2>فتحت الصندوق يا ${esc(S.name)}!</h2><p>${can ? 'اختار لعبتك من المتجر' : 'روح لبابا واطلب هديتك'}</p>${can ? '<button class="btn gold block" data-act="toshop">🛍️ المتجر</button>' : ''}<button class="btn ghost block" style="margin-top:8px" data-act="closeov">بعدين</button></div></div>`; break; }
     case 'shoppick': { const it = S.shop.find(x => x.id === +d.id); if (!it || it.st || S.pts < it.c || pendingGifts() < 1) break; it.st = 1; S.gd++; save(); cheer('عندك هدية عند بابا! يلا بينا!', 'gift'); celebrate(it.e, 'اخترت ' + it.n + '!', 'بابا هيجيبها لك قريب 🎉'); render(); break; }
     case 'shopadd': collectShop(); S.shop.push({id: S.shopNext++, e: '🎁', n: 'لعبة جديدة', c: Math.max(30, ...S.shop.map(x => x.c)) + 30, st: 0}); save(); render(); break;
     case 'shopdel': collectShop(); S.shop = S.shop.filter(x => x.id !== +d.id); save(); render(); break;
-    case 'shopsave': collectShop(); save(); toast('تم حفظ المتجر ✔'); render(); break;
+    case 'shopsave': collectShop(); save(); V.shopEdit = false; toast('تم حفظ المتجر ✔'); render(); break;
+    case 'shopedit': if (await askPin('بابا: تعديل هدايا المتجر')) { V.shopEdit = true; render(); } break;
     case 'shopdone': { const it = S.shop.find(x => x.id === +d.id); if (it) { it.st = 2; save(); toast('تم ✔'); render(); } break; }
     case 'bubpop': { const b = V.bub, i = +d.i; if (!b || b.done || b.popped[i]) break; if (b.w[i] === b.w[b.idx]) { b.popped[i] = 1; b.idx++; beep(OK); if (b.idx === b.w.length) { b.done = true; const k = V.sid + ':' + V.aid; if (!stOf(V.sid, V.aid)) { S.ay[k] = 1; save(); } toast('أحسنت! 🌟'); beep(WIN); cheer('أحسنت يا بطل!'); } render(); } else { el.classList.add('shake'); beep(BAD); setTimeout(() => el.classList.remove('shake'), 400); } break; }
     case 'newbub': newBub(); render(); break;
