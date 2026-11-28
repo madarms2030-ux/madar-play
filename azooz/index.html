@@ -104,8 +104,10 @@ label.btn{display:inline-block}
 .node.cur .c{background:var(--g);border-color:var(--g2);color:#fff;animation:pulse 1.4s infinite}
 .node .l{display:inline-block;margin-top:6px;background:rgba(255,255,255,.92);border-radius:10px;padding:1px 8px;font-size:13px;font-weight:600;color:#23312b;white-space:nowrap}
 .node.lock{opacity:.7}
-.avatar{position:absolute;top:-50px;left:50%;transform:translateX(-50%);font-size:38px;line-height:1;animation:bob 1s infinite alternate;z-index:3}
-.avatar img{width:58px;height:58px;object-fit:contain;display:block;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
+.avatar{position:absolute;bottom:calc(100% - 4px);left:50%;transform:translateX(-50%);font-size:38px;line-height:1;animation:bob 1s infinite alternate;z-index:3}
+.avatar img{height:88px;width:auto;display:block;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
+.heroav{position:absolute;left:12px;top:10px;height:128px;width:auto;filter:drop-shadow(0 4px 3px rgba(0,0,0,.3))}
+.hero{position:relative}
 @keyframes pulse{50%{box-shadow:0 0 0 10px rgba(15,107,79,.25),0 5px 0 rgba(0,0,0,.18)}}
 @keyframes bob{to{transform:translateX(-50%) translateY(-8px)}}
 .micbtn{width:120px;height:120px;border-radius:50%;background:var(--coral);color:#fff;font-size:52px;box-shadow:0 8px 0 #c94a39;display:block;margin:10px auto}
@@ -258,7 +260,7 @@ function homeView() {
   const doneN = ORDER.filter(i => S.done[i]).length;
   const curCard = cur ? `<div class="sec">مرحلتك الآن 🚀</div><button class="sc" style="border-color:var(--g);border-width:3px;background:#e9f7ee" data-act="surah" data-id="${cur}"><div class="p">المرحلة ${nf(ORDER.indexOf(cur) + 1)} من ${nf(ORDER.length)}</div><div class="n" style="font-size:30px">سورة ${esc(BY[cur].name)}</div><div class="p">${nf(memCount(cur))} من ${nf(BY[cur].verses.length)} آيات محفوظة</div><div class="mini"><i style="width:${memCount(cur) / BY[cur].verses.length * 100}%"></i></div></button>` : `<div class="banner">🏆 ما شاء الله! أنهيت كل جزء عمّ</div>`;
   return `<div class="top"><h2>لعبة الحفظ 🌙</h2><button class="back" data-act="parent" aria-label="لوحة بابا">🔐</button></div>
-  <div class="hero"><div class="hi">أهلًا يا بطل</div><div class="name">${esc(S.name)}</div>
+  <div class="hero"><img class="heroav" src="img/azooz.png" alt="" onerror="this.remove()"><div class="hi">أهلًا يا بطل</div><div class="name">${esc(S.name)}</div>
   <div class="bigpts"><b id="bigp">${nf(S.pts)}</b><span>نقطة ⭐</span></div>
   <div><span class="lvl">${level()}</span><span class="lvl">🏅 ${nf(doneN)} من ${nf(ORDER.length)} سورة</span>${S.streak > 1 ? `<span class="lvl">🔥 ${nf(S.streak)} أيام</span>` : ''}</div>${goal}</div>
   ${banner}${curCard}
@@ -350,9 +352,9 @@ function animateAvatar() {
   const R = el => { const r = el.getBoundingClientRect(); return {x: r.left + r.width / 2 + window.scrollX, y: r.top + window.scrollY}; };
   prev.scrollIntoView({block: 'center'});
   const a = R(prev), b = R(cur), fl = document.createElement('div');
-  fl.className = 'avatar'; fl.style.cssText = 'position:absolute;left:0;top:0;z-index:20;animation:none;pointer-events:none;transform:none';
+  fl.className = 'avatar'; fl.style.cssText = 'position:absolute;left:0;top:0;bottom:auto;z-index:20;animation:none;pointer-events:none;transform:none';
   fl.innerHTML = avatarHtml(); document.body.appendChild(fl);
-  const T = (x, y) => `translate(${x - 29}px,${y - 62}px)`;
+  const T = (x, y) => `translate(${x - 24}px,${y - 84}px)`;
   setTimeout(() => cur.scrollIntoView({behavior: 'smooth', block: 'center'}), 200);
   fl.animate([{transform: T(a.x, a.y)}, {transform: T((a.x + b.x) / 2, Math.min(a.y, b.y) - 70), offset: .5}, {transform: T(b.x, b.y)}], {duration: 2000, easing: 'ease-in-out', fill: 'forwards'}).finished.then(() => {
     fl.remove(); if (av) av.style.visibility = ''; S.avId = curId; save(); cheer('تقدّمت للمرحلة التالية يا بطل!');
