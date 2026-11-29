@@ -379,6 +379,7 @@ function echoUI() {
 async function echoRun(sid) {
   const E = V.echo = {run: true, i: 0, st: 'sheikh', res: []}, vs = BY[sid].verses, pass = Math.max(.4, S.thr / 100 - .1);
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
+  E.st = 'sheikh'; echoUI(); await playClip(11); if (!E.run) return;
   for (let i = 0; i < vs.length && E.run; i++) {
     E.i = i; let best = 0;
     for (let t = 0; t < 2 && E.run; t++) {
@@ -584,7 +585,7 @@ function animateAvatar() {
 }
 const PHR = ['أحسنت يا بطل!', 'ممتاز يا عزوز! شاطر قوي!', 'برافو عليك يا حبيبي!', 'إنت بتتقدّم يا بطل، كمّل كده!', 'مستواك بيعلى كل يوم!', 'عظمة عظمة يا عزوز!'];
 const RECS = {husary:{n:'الشيخ الحصري', f:'Husary_128kbps'}, minshawi:{n:'الشيخ المنشاوي', f:'Minshawy_Murattal_128kbps'}, muallim:{n:'الحصري (معلّم)', f:'Husary_Muallim_128kbps'}};
-const CLIPS = ['audio/c1.mp3', 'audio/c2.mp3', 'audio/c3.mp3', 'audio/c4.mp3', 'audio/c5.mp3', 'audio/c6.mp3', 'audio/c7.mp3', 'audio/c8.mp3', 'audio/c9.mp3', 'audio/c10.mp3', 'audio/c11.mp3'];
+const CLIPS = ['audio/c1.mp3', 'audio/c2.mp3', 'audio/c3.mp3', 'audio/c4.mp3', 'audio/c5.mp3', 'audio/c6.mp3', 'audio/c7.mp3', 'audio/c8.mp3', 'audio/c9.mp3', 'audio/c10.mp3', 'audio/c11.mp3', 'audio/c12.mp3'];
 function playClip(i) { return new Promise(res => { try { const a = new Audio(CLIPS[i]); a.onerror = () => res(false); a.play().then(() => res(true)).catch(() => res(false)); } catch (e) { res(false); } }); }
 async function cheer(tx, kind) {
   if (!S.voice) return;
@@ -593,7 +594,7 @@ async function cheer(tx, kind) {
   { const ids = Object.keys(S.cheer || {}).filter(k => +k >= 100); /* only uploaded ElevenLabs files, never the old mic recordings */
     if (ids.length && kind !== 'retry') { try { const b = await getAudio('cheer' + ids[Math.floor(Math.random() * ids.length)]); if (b) { await new Audio(URL.createObjectURL(b)).play(); return; } } catch (e) {} } }
   if (kind === 'retry') return;
-  const pool = CLIPS.map((_, i) => i).filter(i => i !== S.giftClip && i !== S.stageClip && i !== S.retryClip && !(S.clipOff || {})[i]);
+  const pool = CLIPS.map((_, i) => i).filter(i => i !== S.giftClip && i !== S.stageClip && i !== S.retryClip && i !== 11 && !(S.clipOff || {})[i]);
   if (pool.length) await playClip(pool[Math.floor(Math.random() * pool.length)]);
 }
 let mr = null, mchunks = [];

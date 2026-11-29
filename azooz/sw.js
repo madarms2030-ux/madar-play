@@ -1,5 +1,5 @@
-const VER = 'azooz-v12';
-const PRE = ['./', 'index.html', 'manifest.webmanifest', 'img/azooz.png', 'icon-192.png', 'icon-512.png'].concat([1,2,3,4,5,6,7,8,9,10,11].map(i => 'audio/c' + i + '.mp3'));
+const VER = 'azooz-v13';
+const PRE = ['./', 'index.html', 'manifest.webmanifest', 'img/azooz.png', 'icon-192.png', 'icon-512.png'].concat([1,2,3,4,5,6,7,8,9,10,11,12].map(i => 'audio/c' + i + '.mp3'));
 self.addEventListener('install', e => { e.waitUntil(caches.open(VER).then(c => Promise.allSettled(PRE.map(u => c.add(u)))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VER).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
