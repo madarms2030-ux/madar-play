@@ -1085,7 +1085,7 @@ const gx = t => String(t).replace(/يا بطل(?!ة)/g, 'يا بطلة').replace
 const gxx = h => S.fem ? gx(h) : h;
 const nz = n => String(n).replace(/عزوز/g, 'عز\u200Cوز');
 function profBar() {
-  return `<div class="prof">${Object.keys(PROFS).map(pid => { const o = pid === PID ? S : peekP(pid), p = o && typeof o.pts === 'number' ? o.pts : 0, n = nz(pid === PID ? S.name : ((o && o.name) || PROFS[pid].n)); return `<button class="pb ${pid === PID ? 'on' : ''}" data-act="prof" data-p="${pid}"><span class="pe">${PROFS[pid].e}</span><span>${esc(n)}</span><small>⭐ ${nf(p)}</small></button>`; }).join('')}</div>`;
+  return `<div class="prof">${Object.keys(PROFS).map(pid => { const o = pid === PID ? S : peekP(pid), p = o && typeof o.pts === 'number' ? o.pts : 0, n = nz(pid === PID ? S.name : ((o && o.name) || PROFS[pid].n)); return `<button class="pb ${pid === PID ? 'on' : ''}" data-act="prof" data-p="${pid}"><span class="pe"><img src="img/${pid}.png" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top;background:#fff3" onerror="this.outerHTML='${PROFS[pid].e}'"></span><span>${esc(n)}</span><small>⭐ ${nf(p)}</small></button>`; }).join('')}</div>`;
 }
 if (PID === 'moda') { const r = document.documentElement.style; r.setProperty('--g', '#9b3d94'); r.setProperty('--g2', '#762d70'); }
 
