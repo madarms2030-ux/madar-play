@@ -584,7 +584,7 @@ function animateAvatar() {
 }
 const PHR = ['أحسنت يا بطل!', 'ممتاز يا عزوز! شاطر قوي!', 'برافو عليك يا حبيبي!', 'إنت بتتقدّم يا بطل، كمّل كده!', 'مستواك بيعلى كل يوم!', 'عظمة عظمة يا عزوز!'];
 const RECS = {husary:{n:'الشيخ الحصري', f:'Husary_128kbps'}, minshawi:{n:'الشيخ المنشاوي', f:'Minshawy_Murattal_128kbps'}, muallim:{n:'الحصري (معلّم)', f:'Husary_Muallim_128kbps'}};
-const CLIPS = ['audio/c1.mp3', 'audio/c2.mp3', 'audio/c3.mp3', 'audio/c4.mp3', 'audio/c5.mp3', 'audio/c6.mp3', 'audio/c7.mp3', 'audio/c8.mp3', 'audio/c9.mp3', 'audio/c10.mp3'];
+const CLIPS = ['audio/c1.mp3', 'audio/c2.mp3', 'audio/c3.mp3', 'audio/c4.mp3', 'audio/c5.mp3', 'audio/c6.mp3', 'audio/c7.mp3', 'audio/c8.mp3', 'audio/c9.mp3', 'audio/c10.mp3', 'audio/c11.mp3'];
 function playClip(i) { return new Promise(res => { try { const a = new Audio(CLIPS[i]); a.onerror = () => res(false); a.play().then(() => res(true)).catch(() => res(false)); } catch (e) { res(false); } }); }
 async function cheer(tx, kind) {
   if (!S.voice) return;
