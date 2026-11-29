@@ -597,6 +597,7 @@ function playClip(i) { return new Promise(res => { try { const a = new Audio(CLI
 async function cheer(tx, kind) {
   if (!S.voice) return;
   if (!kind && (!S.rndCheer || V.v === 'echo' || (V.mic && V.mic.state === 'listen'))) return;
+  if (S.fem) { const mc = kind === 'gift' ? 'm5' : kind === 'stage' ? 'm3' : kind === 'retry' ? 'm4' : ['m1', 'm2'][Math.floor(Math.random() * 2)]; try { await new Audio('audio/' + mc + '.mp3').play(); } catch (e) {} return; } /* Moda: only female-addressed ElevenLabs clips */
   { const ci = kind === 'gift' ? S.giftClip : kind === 'stage' ? S.stageClip : kind === 'retry' ? S.retryClip : -1; if (ci >= 0 && await playClip(ci)) return; }
   if (kind && S.cheerK && S.cheerK[kind]) { try { const b = await getAudio('cheerK_' + kind); if (b) { await new Audio(URL.createObjectURL(b)).play(); return; } } catch (e) {} }
   if (!S.rndCheer) return;
