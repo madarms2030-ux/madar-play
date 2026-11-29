@@ -1,4 +1,4 @@
-const VER = 'azooz-v21';
+const VER = 'azooz-v22';
 const PRE = ['./', 'index.html', 'manifest.webmanifest', 'img/azooz.png', 'icon-192.png', 'icon-512.png', 'manifest-moda.webmanifest', 'icon-moda-192.png', 'icon-moda-512.png'].concat([1,2,3,4,5,6,7,8,9,10,11,12,13].map(i => 'audio/c' + i + '.mp3')).concat([1,2,3,4,5].map(i => 'audio/m' + i + '.mp3'));
 self.addEventListener('install', e => { e.waitUntil(caches.open(VER).then(c => Promise.allSettled(PRE.map(u => c.add(u)))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VER).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

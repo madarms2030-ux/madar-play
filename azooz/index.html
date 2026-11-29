@@ -233,7 +233,7 @@ const KEY = PROFS[PID].key;
 function defaults() {
   return { name:PROFS[PID].n, pin:sharedPin(), fem:PROFS[PID].fem, rndCheer:false, pts:0, ay:{}, done:{}, sound:true, streak:0, last:'',
     every:30, gd:0, openAll:false, thr:60, voice:true, cheer:{}, cheerK:{}, rec:'husary', giftClip:-1, stageClip:-1, retryClip:-1, clipOff:{}, clipInit:0, shop:[{id:1,e:'🎮',n:'لعبة صغيرة',c:30,st:0},{id:2,e:'🧩',n:'لعبة تركيب',c:60,st:0},{id:3,e:'🚗',n:'سيارات',c:90,st:0},{id:4,e:'🎁',n:'لعبة كبيرة',c:150,st:0}], shopNext:5, lant:[], compStage:0, avId:0,
-    daily:{date:'', once:{}}, log:[], hist:{}, hard:{}, rv:{date:'', ids:[], got:{}}, revAt:{}, bkAt:0, nqc:0, spinDay:'', iosTip:0, speed:{}, pzn:0, rvc:{}, stSeen:{}, moda:{n:'مودة', h:{}}, famGoal:40, famPrize:'🍦 خروجة آيس كريم' };
+    daily:{date:'', once:{}}, log:[], hist:{}, hard:{}, rv:{date:'', ids:[], got:{}}, revAt:{}, bkAt:0, nqc:0, spinDay:'', iosTip:0, speed:{}, pzn:0, rvc:{}, stSeen:{}, moda:{n:'مودة', h:{}}, famGoal:40, famPrize:'🍦 خروجة آيس كريم', rit:'' };
 }
 let S = (function () {
   try { const s = localStorage.getItem(KEY); if (s) return Object.assign(defaults(), JSON.parse(s)); } catch (e) {}
@@ -994,7 +994,7 @@ const STORIES = {
 };
 function knownVs() { const out = []; ORDER.forEach(sid => BY[sid].verses.forEach(v => { if (S.done[sid] || stOf(sid, v.id) === 2) out.push({sid, v}); })); if (!out.length) { const sid = ORDER[0]; BY[sid].verses.forEach(v => out.push({sid, v})); } return out; }
 function hubView() {
-  const items = [['speed', '⚡', 'تحدّي السرعة', 'قولها بأسرع وقت'], ['pz', '🧩', 'أحجية الآية', 'رتّب الكلمات واكشف الصورة'], ['zoo', '🐑', 'ركن الحيوانات', 'حيواناتك مستنياك'], ['story', '📖', 'قصة السورة', 'افهم اللي بتحفظه'], ['fam', '🏆', 'دوري العائلة', 'عزوز ومودة سوا'], ['sleep', '🌙', 'وضع النوم', 'سور بصوت الشيخ']];
+  const items = [['speed', '⚡', 'تحدّي السرعة', 'قولها بأسرع وقت'], ['pz', '🧩', 'أحجية الآية', 'رتّب الكلمات واكشف الصورة'], ['zoo', '🐑', 'ركن الحيوانات', 'حيواناتك مستنياك'], ['story', '📖', 'قصة السورة', 'افهم اللي بتحفظه'], ['fam', '🏆', 'دوري العائلة', 'عزوز ومودة سوا'], ['sleep', '🌙', 'وضع النوم', 'سور بصوت الشيخ'], ['readimg', '📷', 'اقرأ الصورة', 'صفحة من بابا']];
   return topbar('العب وتعلّم 🎲', 'home') + `<div class="shopg">${items.map(([v, e, n, d]) => `<button class="si ok" style="border:0;font-family:inherit" data-act="hubgo" data-v="${v}"><div class="e">${e}</div><div class="nm">${n}</div><div class="small">${d}</div></button>`).join('')}</div>`;
 }
 /* 1. speed */
@@ -1077,7 +1077,7 @@ async function sleepLoop() {
   }
   if (V.v === 'sleep' && V.sl === P) { stopSleep(); P.state = 'end'; render(); }
 }
-const VIEWS = {hub: hubView, speed: speedView, pz: pzView, zoo: zooView, story: storyView, fam: famView, sleep: sleepView};
+const VIEWS = {hub: hubView, speed: speedView, pz: pzView, zoo: zooView, story: storyView, fam: famView, sleep: sleepView, readimg: readView};
 
 
 /* ---------- profiles ---------- */
@@ -1139,10 +1139,17 @@ document.addEventListener('click', async e => {
     case 'syncnow': await syncPushNow(); await syncPull(); toast(SY.err ? 'فشلت المزامنة' : 'تمت المزامنة ✔'); render(); break;
     case 'synclink': { const u = location.origin + location.pathname + '?sync=' + syncCode(); try { await navigator.clipboard.writeText(u); toast('تم نسخ الرابط ✔'); } catch (er) { prompt('انسخ الرابط', u); } break; }
     case 'syncoff': try { localStorage.removeItem('azooz-sync'); } catch (er) {} toast('تم الإيقاف على هذا الجهاز'); render(); break;
+    case 'ribaba': if (await askPin('بابا: اكتب الرقم السري')) { (V.ri || (V.ri = {z: 100, state: 'idle', msg: ''})).baba = true; render(); } break;
+    case 'ripick': { const i = $('#rif'); if (i) i.click(); break; }
+    case 'riz': { const R = V.ri; R.z = Math.min(300, Math.max(100, R.z + (+d.d) * 40)); render(); break; }
+    case 'risave': S.rit = ($('#rit').value || '').trim(); save(); toast('تم الحفظ ✔'); render(); break;
+    case 'ricl': try { await putAudio('readimg_' + PID, new Blob([])); } catch (er) {} RIURL = null; toast('تم الحذف'); render(); break;
+    case 'riok': if (await askPin('بابا: تأكيد قراءة الصورة')) riAward(); break;
+    case 'rigo': { const R = V.ri; R.state = 'listen'; R.msg = ''; render(); const sc = await listenOnce(S.rit, 30000); if (V.v !== 'readimg' || V.ri !== R) break; if (sc === null) { R.state = 'idle'; R.msg = 'المايك مش شغّال — خلّي بابا يأكّد ✅'; render(); break; } if (sc >= Math.max(.4, S.thr / 100 - .1)) { riAward(); break; } R.state = 'idle'; R.msg = sc === 0 ? '🤔 ما سمعتش حاجة، جرّب تاني' : '💛 قربت! جرّب تاني'; render(); break; }
     case 'bkfile': { const blob = new Blob([JSON.stringify(S)], {type: 'application/json'}), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'azooz-backup-' + today() + '.json'; document.body.appendChild(a); a.click(); a.remove(); S.bkAt = Date.now(); save(); toast('تم تنزيل النسخة ✔'); render(); break; }
     case 'tohub': V.v = 'hub'; render(); break;
     case 'hub': V.v = 'hub'; V.sl = null; render(); break;
-    case 'hubgo': V.v = d.v; V.sp = null; V.pz = null; V.zoo = null; V.st = null; V.sl = null; V.famEdit = false; render(); break;
+    case 'hubgo': V.v = d.v; V.sp = null; V.pz = null; V.zoo = null; V.st = null; V.sl = null; V.ri = null; V.famEdit = false; render(); break;
     case 'spgo': speedGo(); break;
     case 'spnew': newSpeed(); render(); break;
     case 'pzpick': { const P = V.pz, wi = +d.i; if (!P || P.used[wi] || P.idx >= P.w.length) break; if (P.w[wi] === P.w[P.idx]) { P.used[wi] = 1; P.idx++; beep(OK); if (P.idx >= P.w.length) { S.pzn = (S.pzn || 0) + 1; save(); if (S.pzn % 3 === 0) addPts(1, 'أحجيات', {noCheer: true}); render(); celebrate(P.e, 'أحسنت يا ' + S.name + '!', 'الصورة اكتملت!'); cheer(); break; } } else toast('مش دي يا بطل، جرّب تاني 💛'); render(); break; }
@@ -1213,6 +1220,7 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('change', async e => {
   const t = e.target; if (!t || t.type !== 'file') return;
+  if (t.id === 'rif' && t.files[0]) { try { await riPhoto(t.files[0]); } catch (er) { toast('تعذّر قراءة الصورة'); } return; }
   if (t.id === 'avf' && t.files[0]) { try { await setAvatarFile(t.files[0]); } catch (er) { toast('تعذّر قراءة الصورة'); } return; }
   if (t.id === 'bkf' && t.files[0]) { try { const o = JSON.parse(await t.files[0].text()); if (typeof o.pts !== 'number' || !o.done) throw 0; S = Object.assign(defaults(), o); ensureDay(); save(); toast('تم الاسترجاع ✔'); render(); } catch (er) { toast('الملف غير صالح'); } return; }
   if (t.id === 'cf') { let n = Math.max(99, ...Object.keys(S.cheer).map(Number)); for (const f of t.files) { n++; await putAudio('cheer' + n, f); S.cheer[n] = 1; } save(); toast('تم تحميل ' + nf(t.files.length) + ' ملف ✔'); render(); }
@@ -1220,6 +1228,34 @@ document.addEventListener('change', async e => {
 });
 document.addEventListener('click', e => { const h = e.target.closest && e.target.closest('.heroav'); if (h) { h.classList.remove('jump'); void h.offsetWidth; h.classList.add('jump'); cheer(); } });
 let _sb = SC(); window.addEventListener('resize', () => { if (SC() !== _sb) { _sb = SC(); if (V.v === 'home') render(); } });
+
+/* ---------- read-an-image: baba picks any picture/page, kid reads it, mic checks (if text given), points ---------- */
+var RIURL = null;
+getAudio('readimg_' + PID).then(b => { if (b && b.size) { RIURL = URL.createObjectURL(b); if (V.v === 'readimg') render(); } }).catch(() => {});
+function readView() {
+  const R = V.ri || (V.ri = {z: 100, state: 'idle', msg: '', baba: false}), has = !!(S.rit && norm(S.rit));
+  const img = RIURL
+    ? `<div class="card" style="padding:6px"><div style="overflow:auto;max-height:60vh;border-radius:12px;background:#fff;-webkit-overflow-scrolling:touch"><img src="${RIURL}" alt="" style="width:${R.z}%;display:block;margin:auto"></div><div class="row2" style="margin-top:6px"><button class="btn ghost sm" data-act="riz" data-d="-1">➖ تصغير</button><button class="btn ghost sm" data-act="riz" data-d="1">➕ تكبير</button></div></div>`
+    : `<div class="card" style="text-align:center"><div style="font-size:48px">📷</div><p class="small">لسه مفيش صورة — اطلب من بابا يختار صورة</p></div>`;
+  const ctl = !RIURL ? '' : R.state === 'listen' ? '<div class="banner">🎤 اقرأ دلوقتي… سامعك</div>'
+    : (R.msg ? `<div class="banner">${R.msg}</div>` : '') + (has ? '<button class="btn gold block" data-act="rigo">🎤 أقرأ وأسمّع</button>' : '') + '<button class="btn ghost block" style="margin-top:8px" data-act="riok">✅ بابا: سمعته وأؤكّد</button>';
+  const baba = R.baba
+    ? `<div class="card"><h3>🔐 إعدادات بابا</h3><button class="btn block sm" data-act="ripick">📷 اختر صورة (من الاستوديو أو الكاميرا)</button><input type="file" id="rif" accept="image/*" hidden><p class="small" style="margin:8px 0 4px">نص الصورة (اختياري) — لو كتبته المايك يصحّح القراءة تلقائيًا:</p><textarea id="rit" placeholder="اكتب أو الصق النص هنا">${esc(S.rit || '')}</textarea><div class="row2" style="margin-top:8px"><button class="btn block sm" data-act="risave">حفظ النص</button>${RIURL ? '<button class="btn ghost block sm" data-act="ricl">حذف الصورة</button>' : ''}</div></div>`
+    : '<button class="btn ghost block sm" data-act="ribaba">🔐 بابا</button>';
+  return topbar('اقرأ الصورة 📷', 'hub') + img + ctl + baba;
+}
+function riAward() {
+  let k = null; for (let n = 0; n < 3; n++) if (!S.daily.once['rimg' + n]) { k = 'rimg' + n; break; }
+  if (k) { addPts(2, 'قراءة صورة', {once: k, noCheer: true}); cheer('أحسنت يا بطل!'); V.ri.msg = '🌟 ما شاء الله! +٢ نقاط'; }
+  else V.ri.msg = '🌟 ما شاء الله! خلّصت نقاط النهارده، كمّل بكرة 💛';
+  V.ri.state = 'idle'; render();
+}
+async function riPhoto(f) {
+  const bm = await createImageBitmap(f), sc = Math.min(1, 1800 / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
+  c.width = Math.round(bm.width * sc); c.height = Math.round(bm.height * sc); { const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bm, 0, 0, c.width, c.height); }
+  const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .88)); await putAudio('readimg_' + PID, b);
+  if (RIURL) URL.revokeObjectURL(RIURL); RIURL = URL.createObjectURL(b); V.ri.z = 100; V.ri.msg = ''; render();
+}
 
 /* ---------- cloud sync across devices (Supabase RPC, family code) ---------- */
 var SYNC_URL = 'https://qofrxlljbwrwecinqwlx.supabase.co', SYNC_KEY = 'sb_publishable_xRRtLk7Rvd-nrjetsZK1xg_4MzBdJ6k', SY = {at: 0, err: 0}, _spT = 0;
