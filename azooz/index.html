@@ -4,6 +4,7 @@
 <!-- v9-elevenlabs-only -->
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f6b4f"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="حفظ عزوز"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لعبة حفظ عزوز</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -56,7 +57,7 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 .ay{font-size:clamp(30px,8vw,42px);padding:10px 4px}
 .blank{display:inline-block;border-bottom:4px dashed var(--coral);margin:0 4px;vertical-align:bottom;min-width:60px;height:1.2em}
 .hid{display:inline-block;background:#e9e1c4;border-radius:10px;height:.9em;vertical-align:middle;margin:0 4px}
-.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:10px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:5px;margin-bottom:10px}
 .tab{background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 0;font-size:13px;font-weight:600}
 .tab.on{background:var(--g);color:#fff;border-color:var(--g)}
 .opts{display:grid;gap:10px;margin-top:10px}
@@ -207,6 +208,7 @@ a.btn{display:inline-block;text-decoration:none}
 .bw{position:absolute;transform:translate(-50%,-50%)}
 .bub{display:block;min-width:76px;padding:16px 14px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:radial-gradient(circle at 30% 25%,#fff 0,#c8ebff 38%,#7cc4ef 100%);box-shadow:0 4px 8px rgba(47,159,214,.35);font-family:'Amiri Quran','Scheherazade New',serif;font-size:24px;color:#0b3d5c;animation:flt 3s ease-in-out infinite alternate}
 @keyframes flt{from{transform:translateY(-6px)}to{transform:translateY(7px)}}
+@keyframes spinw{to{transform:rotate(1080deg)}}.spinw{animation:spinw 1.4s cubic-bezier(.2,.7,.2,1) forwards}
 </style>
 </head>
 <body>
@@ -226,7 +228,7 @@ const KEY = 'azooz-quran-v1';
 function defaults() {
   return { name:'عزوز', pin:'1234', pts:0, ay:{}, done:{}, sound:true, streak:0, last:'',
     every:30, gd:0, openAll:false, thr:60, voice:true, cheer:{}, cheerK:{}, rec:'husary', giftClip:-1, stageClip:-1, retryClip:-1, clipOff:{}, clipInit:0, shop:[{id:1,e:'🎮',n:'لعبة صغيرة',c:30,st:0},{id:2,e:'🧩',n:'لعبة تركيب',c:60,st:0},{id:3,e:'🚗',n:'سيارات',c:90,st:0},{id:4,e:'🎁',n:'لعبة كبيرة',c:150,st:0}], shopNext:5, lant:[], compStage:0, avId:0,
-    daily:{date:'', once:{}}, log:[] };
+    daily:{date:'', once:{}}, log:[], hist:{}, hard:{}, rv:{date:'', ids:[], got:{}}, revAt:{}, bkAt:0, nqc:0, spinDay:'', iosTip:0 };
 }
 let S = (function () {
   try { const s = localStorage.getItem(KEY); if (s) return Object.assign(defaults(), JSON.parse(s)); } catch (e) {}
@@ -240,7 +242,6 @@ if (S.clipInit !== 2) { S.clipInit = 2; S.stageClip = 8; S.clipOff = Object.assi
 ensureDay();
 
 /* ---------- sounds ---------- */
-try{if(window.speechSynthesis)speechSynthesis.cancel();navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister())).catch(()=>{});window.caches&&caches.keys().then(k=>k.forEach(x=>caches.delete(x)));}catch(e){}
 let ac;
 function beep() { /* no synthetic tones */ }
 const WIN = [523, 659, 784, 1047], OK = [660, 880], BAD = [200, 160];
@@ -295,6 +296,7 @@ function addPts(n, reason, o = {}) {
   }
   S.log.unshift({t: new Date().toLocaleString('ar-EG', {dateStyle:'short', timeStyle:'short'}), n, r: reason});
   S.log = S.log.slice(0, 40);
+  if (n > 0) hd().p += n;
   if (n > 0) lightLantern();
   if (n > 0 && Math.floor(S.pts / S.every) > Math.floor(before / S.every)) pendingReward = true;
   save(); updateChip();
@@ -397,7 +399,7 @@ async function echoRun(sid) {
   }
   if (!E.run) return;
   E.st = 'end'; E.run = false; beep(WIN);
-  if (E.res.filter(x => x >= pass).length >= Math.ceil(vs.length * .7)) addPts(1, 'ترديد ورا الشيخ', {once: 'echo:' + sid});
+  if (E.res.filter(x => x >= pass).length >= Math.ceil(vs.length * .7)) { addPts(1, 'ترديد ورا الشيخ', {once: 'echo:' + sid}); markRev(sid); }
   echoUI();
 }
 function echoView() { return topbar('ردّد ورا الشيخ 🎧', 'backsurah') + `<p class="small" style="text-align:center;margin-top:0">الشيخ يقرأ آية وإنت تقولها وراه — من غير ما تدوس على حاجة!</p><div id="echobox"></div>`; }
@@ -465,7 +467,7 @@ function homeView() {
   <div class="hero"><img class="heroav" src="img/azooz.png" alt="" onerror="this.remove()"><div class="hi">أهلًا يا بطل</div><div class="name">${esc(S.name)}</div>
   <div class="bigpts"><b id="bigp">${nf(S.pts)}</b><span>نقطة ⭐</span></div>
   <div><span class="lvl">${level()}</span><span class="lvl">🏅 ${nf(doneN)} من ${nf(ORDER.length)} سورة</span>${S.streak > 1 ? `<span class="lvl">🔥 ${nf(S.streak)} أيام</span>` : ''}</div>${goal}</div>
-  ${banner}<div class="qrow"><button class="btn" data-act="toshop">🛍️ المتجر</button><button class="btn ghost" data-act="toalbum">📒 الألبوم</button></div>${compHtml()}${lantHtml()}${curCard}
+  ${banner}<div class="qrow"><button class="btn" data-act="toshop">🛍️ المتجر</button><button class="btn ghost" data-act="toalbum">📒 الألبوم</button></div>${installHtml()}${revHtml()}${spinHtml()}${compHtml()}${lantHtml()}${curCard}
   <div class="sec">خريطة الرحلة 🗺️ (من تحت لفوق)</div>${mapHtml()}`;
 }
 function surahView() {
@@ -480,7 +482,7 @@ function surahView() {
 }
 function ayahView() {
   const s = BY[V.sid], v = s.verses.find(x => x.id === V.aid), w = words(v.text);
-  const tabs = ['🎤 سمّع', '🔁 ردّد', '❓ ناقصة', '🔀 رتّب', '👨 بابا', '🫧 فقاعات'];
+  const tabs = ['🎤 سمّع', '🔁 ردّد', '❓ ناقصة', '🔀 رتّب', '👨 بابا', '🫧 فقاعات', '🎯 التالية'];
   let body = '';
   if (V.tab === 0) {
     body = `<div id="micbox"></div>`;
@@ -497,6 +499,8 @@ function ayahView() {
       <div class="opts">${q.opts.map((o, i) => `<button class="opt ${q.res[i] || ''}" data-act="pick" data-i="${i}">${esc(o)}</button>`).join('')}</div>
       ${q.done ? `<button class="btn block" style="margin-top:12px" data-act="newq">سؤال جديد ➜</button>` : ''}`;
     }
+  } else if (V.tab === 6) {
+    body = nqHtml();
   } else if (V.tab === 5) {
     body = bubHtml();
   } else if (V.tab === 3) {
@@ -553,9 +557,10 @@ function parentView() {
   <div class="card"><h3>علّم سورة محفوظة مسبقًا (بدون نقاط)</h3><div class="row2" style="margin-top:8px"><select id="presel" style="flex:1;padding:10px;border-radius:12px;border:2px solid var(--line);font:inherit">${opts}</select><button class="btn sm" data-act="premark">تعليم</button></div></div>
   <div class="sec">تعديل النقاط يدويًا</div>
   <div class="row2">${[-5, 5, 10, 30].map(n => `<button class="btn ${n < 0 ? 'coral' : 'gold'} sm block" data-act="padj" data-n="${n}">${n > 0 ? '+' : ''}${nf(n)}</button>`).join('')}</div>
+  ${reportHtml()}
   <div class="sec">آخر النقاط</div><div class="card">${S.log.length ? S.log.slice(0, 15).map(l => `<div class="log"><span>${esc(l.r)} · ${esc(l.t)}</span><b>${l.n > 0 ? '+' : ''}${nf(l.n)}</b></div>`).join('') : '<span class="small">لا شيء بعد</span>'}</div>
   <div class="sec">نسخة احتياطية</div><div class="card"><p class="small" style="margin-top:0">المتصفح قد يمسح البيانات؛ انسخ هذا الكود واحفظه (واتساب لنفسك مثلًا). للاسترجاع الصقه واضغط استرجاع.</p>
-  <textarea id="bk" placeholder="الكود هنا"></textarea><div class="row2" style="margin-top:8px"><button class="btn ghost block sm" data-act="bkout">إنشاء ونسخ الكود</button><button class="btn ghost block sm" data-act="bkin">استرجاع</button></div></div>
+  <div class="row2" style="margin:8px 0"><button class="btn block sm" data-act="bkfile">⬇️ تنزيل ملف النسخة</button><label class="btn ghost block sm" style="text-align:center">⬆️ استرجاع من ملف<input type="file" id="bkf" accept=".json,application/json" hidden></label></div>${bkWarn()}<textarea id="bk" placeholder="الكود هنا"></textarea><div class="row2" style="margin-top:8px"><button class="btn ghost block sm" data-act="bkout">إنشاء ونسخ الكود</button><button class="btn ghost block sm" data-act="bkin">استرجاع</button></div></div>
   <div class="card"><button class="btn coral block" data-act="reset">${V.confirmReset ? 'اضغط مرة أخرى للتأكيد: تصفير كل شيء' : 'تصفير النقاط والحفظ'}</button></div>`;
 }
 
@@ -778,6 +783,7 @@ function startMic() {
       micUI(); micPassed(); return;
     }
     M.fails = (M.fails || 0) + 1; M.coach = false; micUI();
+    { const hv = V.v === 'recite' ? (M.cv || weakVerse(best.flags)) : V.aid; if (hv) { const hk = V.sid + ':' + hv; S.hard[hk] = (S.hard[hk] || 0) + 1; save(); } }
     if (S.retryClip >= 0) cheer(null, 'retry');
     if (M.fails < 3) {
       const cv = V.v === 'recite' ? (M.cv || weakVerse(best.flags)) : V.aid, tok = M.tok = (M.tok || 0) + 1;
@@ -875,16 +881,91 @@ function completeSurah(sid, award) {
   BY[sid].verses.forEach(v => S.ay[sid + ':' + v.id] = 2);
   if (S.done[sid]) return;
   S.done[sid] = true;
-  if (award) { addPts(5, 'حفظ سورة ' + BY[sid].name, {noCheer: true}); cheer('ما شاء الله! حفظت السورة! وعدّيت المرحلة اللي بعدها يا بطل!', 'stage'); (() => { const k = compStage(); let ev = ''; if (k > (S.compStage || 0)) { S.compStage = k; ev = ' — وصاحبك كبر وبقى ' + COMP[k][1]; } celebrate(STK[ORDER.indexOf(sid)] || '🏅', 'حفظت سورة ' + BY[sid].name + '!', 'ملصق جديد في ألبومك! +٥ نقاط' + ev); })(); }
+  if (award) { hd().s++; addPts(5, 'حفظ سورة ' + BY[sid].name, {noCheer: true}); cheer('ما شاء الله! حفظت السورة! وعدّيت المرحلة اللي بعدها يا بطل!', 'stage'); (() => { const k = compStage(); let ev = ''; if (k > (S.compStage || 0)) { S.compStage = k; ev = ' — وصاحبك كبر وبقى ' + COMP[k][1]; } celebrate(STK[ORDER.indexOf(sid)] || '🏅', 'حفظت سورة ' + BY[sid].name + '!', 'ملصق جديد في ألبومك! +٥ نقاط' + ev); })(); }
   save();
 }
 function markMem() {
-  S.ay[V.sid + ':' + V.aid] = 2; save(); beep(WIN);
+  S.ay[V.sid + ':' + V.aid] = 2; hd().a++; save(); beep(WIN);
   const sid = V.sid;
   if (memCount(sid) === BY[sid].verses.length && !S.done[sid]) { completeSurah(sid, true); }
   else toast('أحسنت يا بطل ⭐');
   render();
 }
+
+
+/* ---------- v10: history, review, report, backup, install, quiz, spin ---------- */
+function hd() { S.hist = S.hist || {}; const t = today(); if (!S.hist[t]) { S.hist[t] = {p:0, s:0, a:0, r:0}; const ks = Object.keys(S.hist).sort(); while (ks.length > 60) delete S.hist[ks.shift()]; } return S.hist[t]; }
+function revList() {
+  if (S.rv.date !== today()) {
+    const ra = i => S.revAt[i] || '';
+    const ids = ORDER.filter(i => S.done[i] && ra(i) !== today()).sort((a, b) => ra(a) < ra(b) ? -1 : ra(a) > ra(b) ? 1 : ORDER.indexOf(a) - ORDER.indexOf(b)).slice(0, 2);
+    S.rv = {date: today(), ids, got: {}}; save();
+  }
+  return S.rv.ids;
+}
+function revHtml() {
+  const ids = revList(); if (!ids.length) return '';
+  return `<div class="card" style="border:3px solid var(--sky)"><h3 style="margin:0 0 4px">🔄 مراجعة اليوم</h3><p class="small" style="margin:0 0 8px">رجّع سور حفظتها قبل كده عشان ما تتنساش!</p>${ids.map(id => S.rv.got[id] ? `<div class="row2"><span style="flex:1">✅ ${esc(BY[id].name)}</span></div>` : `<div class="row2"><span style="flex:1;font-weight:700">${esc(BY[id].name)}</span><button class="btn sm" data-act="revgo" data-id="${id}">🎧 ردّد</button><button class="btn ghost sm" data-act="revmem" data-id="${id}">👨 بابا</button></div>`).join('')}</div>`;
+}
+function markRev(sid) {
+  if (!S.done[sid]) return; S.revAt[sid] = today(); hd().r++;
+  if (S.rv.date === today() && S.rv.ids.includes(sid) && !S.rv.got[sid]) {
+    S.rv.got[sid] = 1; addPts(1, 'مراجعة ' + BY[sid].name, {once: 'rev:' + sid});
+    if (S.rv.ids.every(i => S.rv.got[i])) addPts(1, 'خلّصت مراجعة اليوم', {once: 'revall'});
+  }
+  save();
+}
+function weekData() { const out = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const k = d.toLocaleDateString('en-CA'); out.push({k, day: d.toLocaleDateString('ar-EG', {weekday: 'short'}), h: (S.hist || {})[k] || {p:0, s:0, a:0, r:0}}); } return out; }
+function hardList() { return Object.entries(S.hard || {}).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, c]) => { const [s, a] = k.split(':').map(Number); const v = BY[s] && BY[s].verses.find(x => x.id === a); return v ? {name: BY[s].name, a, c, text: v.text} : null; }).filter(Boolean); }
+function weekTot() { const wd = weekData(); return {wd, t: wd.reduce((o, x) => ({p: o.p + x.h.p, s: o.s + x.h.s, a: o.a + x.h.a, r: o.r + x.h.r}), {p:0, s:0, a:0, r:0}), act: wd.filter(x => x.h.p > 0).length}; }
+function reportText() {
+  const {t, act} = weekTot(), hl = hardList();
+  return `📊 تقرير ${S.name} لهذا الأسبوع\nأيام المواظبة: ${nf(act)} من ٧\nسور جديدة: ${nf(t.s)} · آيات: ${nf(t.a)} · مراجعات: ${nf(t.r)} · نقاط: ${nf(t.p)}\nإجمالي: ${nf(S.pts)} نقطة · ${nf(doneCount())} سورة` + (hl.length ? '\nآيات يحتاج يراجعها: ' + hl.map(h => h.name + ' آية ' + nf(h.a)).join('، ') : '');
+}
+function reportHtml() {
+  const {wd, t, act} = weekTot(), mx = Math.max(1, ...wd.map(x => x.h.p)), hl = hardList();
+  return `<div class="sec">📊 تقرير الأسبوع</div><div class="card"><div style="display:flex;gap:6px;align-items:flex-end;height:96px">${wd.map(x => `<div style="flex:1;text-align:center"><div style="background:var(--g);border-radius:8px 8px 0 0;height:${Math.round(x.h.p / mx * 56)}px;min-height:${x.h.p ? 4 : 0}px"></div><div class="small">${esc(x.day)}</div><div class="small"><b>${nf(x.h.p)}</b></div></div>`).join('')}</div>
+  <p style="margin:8px 0">أيام المواظبة: <b>${nf(act)}</b> من ٧ · سور جديدة: <b>${nf(t.s)}</b> · آيات: <b>${nf(t.a)}</b> · مراجعات: <b>${nf(t.r)}</b> · نقاط: <b>${nf(t.p)}</b></p>
+  ${hl.length ? `<p class="small" style="margin:6px 0 2px">آيات يتعثّر فيها (كرّر معه إياها):</p>${hl.map(h => `<div class="log"><span>${esc(h.name)} · آية ${nf(h.a)}</span><b>${nf(h.c)} مرة</b></div>`).join('')}` : '<p class="small">لا توجد آيات متعثّر فيها بعد 👏</p>'}
+  <button class="btn ghost sm block" style="margin-top:8px" data-act="repshare">📤 مشاركة التقرير (واتساب)</button></div>`;
+}
+function bkWarn() {
+  if (!S.pts && !Object.keys(S.done).length) return '';
+  const d = S.bkAt ? Math.floor((Date.now() - S.bkAt) / 864e5) : null;
+  if (d === null) return '<p class="small" style="color:#c0392b;margin:6px 0">⚠️ لم تحفظ نسخة احتياطية بعد — نزّل الملف الآن</p>';
+  return d >= 7 ? `<p class="small" style="color:#c0392b;margin:6px 0">⚠️ آخر نسخة قبل ${nf(d)} يوم — نزّل نسخة جديدة</p>` : `<p class="small" style="margin:6px 0">✅ آخر نسخة قبل ${nf(d)} يوم</p>`;
+}
+let deferredInstall = null;
+const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (V.v === 'home') render(); });
+window.addEventListener('appinstalled', () => { deferredInstall = null; toast('تم تثبيت التطبيق ✔'); if (V.v === 'home') render(); });
+function installHtml() {
+  if (isStandalone()) return '';
+  if (deferredInstall) return `<div class="card" style="text-align:center"><button class="btn gold block" data-act="install">📲 ثبّت اللعبة كتطبيق</button></div>`;
+  if (isIOS && !S.iosTip) return `<div class="card" style="text-align:center">📲 لتثبيتها كتطبيق: اضغط زر المشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية»<br><button class="btn ghost sm" style="margin-top:6px" data-act="iostip">تمام</button></div>`;
+  return '';
+}
+function newNQ() {
+  const vs = BY[V.sid].verses; if (vs.length < 2) { V.nq = null; return; }
+  const i = Math.floor(Math.random() * vs.length), back = i === vs.length - 1, ans = vs[back ? i - 1 : i + 1], seen = new Set([vs[i].text, ans.text]);
+  let cand = shuffle(vs.filter(v => !seen.has(v.text)));
+  if (cand.length < 2) cand = cand.concat(shuffle(SURAHS.flatMap(s => s.verses)).filter(v => !seen.has(v.text) && v.text.length < 90));
+  const ds = []; for (const v of cand) { if (ds.length >= 2) break; if (!seen.has(v.text)) { seen.add(v.text); ds.push(v); } }
+  V.nq = {q: vs[i], back, opts: shuffle([{t: ans.text, ok: true}].concat(ds.map(v => ({t: v.text, ok: false})))), bad: {}, done: false};
+}
+function nqHtml() {
+  const q = V.nq; if (!q) return '<div class="card">السورة آية واحدة! جرّب تمرين ثاني 👉</div>';
+  return `<p style="text-align:center;margin:0 0 6px">إيه الآية اللي <b>${q.back ? 'قبل' : 'بعد'}</b> دي؟ 🎯</p><div class="card"><div class="quran ay">${esc(q.q.text)}</div></div>
+  ${q.opts.map((o, i) => `<button class="btn ${q.done && o.ok ? 'gold' : q.bad[i] ? 'coral' : 'ghost'} block" style="margin-top:8px;font-family:'Amiri Quran',serif;font-size:21px;line-height:1.9;white-space:normal;height:auto;padding:10px" data-act="nq" data-i="${i}">${esc(o.t)}</button>`).join('')}
+  ${q.done ? '<button class="btn block" style="margin-top:10px" data-act="nqnew">التالية ➡️</button>' : ''}`;
+}
+const SPINS = [{e: '⭐', p: 1, t: 'نقطة'}, {e: '🌟', p: 2, t: 'نقطتين'}, {e: '💎', p: 3, t: '٣ نقاط'}, {e: '🎈', p: 0, t: 'بالون سعادة'}, {e: '🍬', p: 1, t: 'حلوى ونقطة'}];
+function spinHtml() {
+  if (S.spinDay === today() || S.last !== today()) return '';
+  return `<div class="card" style="text-align:center"><div id="wheel" style="font-size:64px;display:inline-block">🎡</div><div class="small" style="margin-bottom:6px">كسبت نقاط النهارده — جرّب حظك!</div><button class="btn gold" data-act="spin">لفّة اليوم! 🎉</button></div>`;
+}
+try { if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 
 /* ---------- events ---------- */
 document.addEventListener('click', async e => {
@@ -899,7 +980,7 @@ document.addEventListener('click', async e => {
       V.v = 'surah'; V.sid = id; render(); break; }
     case 'surahmem': if (await askPin('بابا: هل سمّع عزوز السورة كاملة من حفظه؟')) { completeSurah(V.sid, true); render(); } break;
     case 'ayah': openAyah(+d.a); break;
-    case 'tab': V.tab = +d.i; stopRec(); V.mic = {state:'idle', show:false, fails:0}; render(); break;
+    case 'tab': V.tab = +d.i; if (V.tab === 6) newNQ(); stopRec(); V.mic = {state:'idle', show:false, fails:0}; render(); break;
     case 'micstart': V.mic.coach = false; V.mic.tok = (V.mic.tok || 0) + 1; startMic(); break;
     case 'coachhear': coachStart(V.mic.cv || (V.v === 'recite' ? BY[V.sid].verses[0].id : V.aid)); break;
     case 'recswap': { const k = Object.keys(RECS); S.rec = k[(k.indexOf(S.rec) + 1) % k.length]; save(); toast('القارئ: ' + RECS[S.rec].n); if ($('#micbox')) micUI(); else if (V.v === 'surah') mountPlayer(); else render(); break; }
@@ -911,6 +992,15 @@ document.addEventListener('click', async e => {
     case 'comp': case 'sticker': el.classList.remove('jump'); void el.offsetWidth; el.classList.add('jump'); cheer(); break;
     case 'chestopen': { let conf = ''; const em = ['⭐', '🌟', '🎉', '✨', '🎁']; for (let i = 0; i < 30; i++) conf += `<span class="conf" style="left:${Math.random() * 95}%;animation-delay:${Math.random() * 1.2}s">${em[i % 5]}</span>`; const can = shopAv(); beep(WIN); cheer('عندك هدية عند بابا! يلا بينا!', 'gift'); $('#layer').innerHTML = `<div class="ov"><div class="modal">${conf}<div class="em" style="font-size:90px;animation:jmp .8s">✨🎁✨</div><h2>فتحت الصندوق يا ${esc(S.name)}!</h2><p>${can ? 'اختار لعبتك من المتجر' : 'روح لبابا واطلب هديتك'}</p>${can ? '<button class="btn gold block" data-act="toshop">🛍️ المتجر</button>' : ''}<button class="btn ghost block" style="margin-top:8px" data-act="closeov">بعدين</button></div></div>`; break; }
     case 'shoppick': { const it = S.shop.find(x => x.id === +d.id); if (!it || it.st || S.pts < it.c || pendingGifts() < 1) break; it.st = 1; S.gd++; save(); cheer('عندك هدية عند بابا! يلا بينا!', 'gift'); celebrate(it.e, 'اخترت ' + it.n + '!', 'بابا هيجيبها لك قريب 🎉'); render(); break; }
+    case 'revgo': V.sid = +d.id; V.v = 'echo'; V.echo = null; render(); echoRun(V.sid); break;
+    case 'revmem': if (await askPin('بابا: هل راجع عزوز سورة ' + BY[+d.id].name + '؟')) { markRev(+d.id); render(); } break;
+    case 'nq': { const q = V.nq; if (!q || q.done) break; const o = q.opts[+d.i]; if (o.ok) { q.done = true; S.nqc = (S.nqc || 0) + 1; save(); beep(WIN); if (S.nqc % 5 === 0) addPts(1, 'إجابات صح'); else { toast('صح! ⭐'); cheer(); } } else { q.bad[+d.i] = 1; toast('جرّب تاني يا بطل 💛'); } render(); break; }
+    case 'nqnew': newNQ(); render(); break;
+    case 'spin': { if (S.spinDay === today()) break; S.spinDay = today(); save(); const w = $('#wheel'); if (w) w.classList.add('spinw'); setTimeout(() => { const r = SPINS[[0, 0, 0, 1, 1, 2, 3, 4, 4, 4][Math.floor(Math.random() * 10)]]; if (r.p) addPts(r.p, 'لفّة اليوم', {noCheer: true}); render(); celebrate(r.e, 'مبروك يا ' + S.name + '!', 'كسبت ' + r.t + '!'); cheer(); }, 1500); break; }
+    case 'install': if (deferredInstall) { deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch (er) {} deferredInstall = null; render(); } break;
+    case 'iostip': S.iosTip = 1; save(); render(); break;
+    case 'repshare': { const t = reportText(); try { if (navigator.share) await navigator.share({text: t}); else { await navigator.clipboard.writeText(t); toast('تم نسخ التقرير ✔'); } } catch (er) { try { await navigator.clipboard.writeText(t); toast('تم نسخ التقرير ✔'); } catch (e2) {} } break; }
+    case 'bkfile': { const blob = new Blob([JSON.stringify(S)], {type: 'application/json'}), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'azooz-backup-' + today() + '.json'; document.body.appendChild(a); a.click(); a.remove(); S.bkAt = Date.now(); save(); toast('تم تنزيل النسخة ✔'); render(); break; }
     case 'shopadd': collectShop(); S.shop.push({id: S.shopNext++, e: '🎁', n: 'لعبة جديدة', c: Math.max(30, ...S.shop.map(x => x.c)) + 30, st: 0}); save(); render(); break;
     case 'shopdel': collectShop(); S.shop = S.shop.filter(x => x.id !== +d.id); save(); render(); break;
     case 'shopsave': collectShop(); save(); V.shopEdit = false; toast('تم حفظ المتجر ✔'); render(); break;
@@ -957,13 +1047,14 @@ document.addEventListener('click', async e => {
     case 'give2': if (pendingGifts() > 0) { S.gd++; save(); toast('تم تسجيل التسليم ✔'); render(); } else toast('لا توجد هدايا جاهزة'); break;
     case 'premark': { const id = +$('#presel').value; if (id) { completeSurah(id, false); toast('تم التعليم ✔'); render(); } break; }
     case 'padj': addPts(+d.n, 'تعديل من بابا'); render(); break;
-    case 'bkout': { const t = JSON.stringify(S); $('#bk').value = t; try { await navigator.clipboard.writeText(t); toast('تم نسخ الكود ✔'); } catch (er) { $('#bk').select(); toast('انسخ الكود يدويًا'); } break; }
-    case 'bkin': try { const o = JSON.parse($('#bk').value); if (typeof o.pts !== 'number' || !o.rewards) throw 0; S = Object.assign(defaults(), o); ensureDay(); save(); toast('تم الاسترجاع ✔'); render(); } catch (er) { toast('الكود غير صالح'); } break;
+    case 'bkout': { S.bkAt = Date.now(); save(); const t = JSON.stringify(S); $('#bk').value = t; try { await navigator.clipboard.writeText(t); toast('تم نسخ الكود ✔'); } catch (er) { $('#bk').select(); toast('انسخ الكود يدويًا'); } break; }
+    case 'bkin': try { const o = JSON.parse($('#bk').value); if (typeof o.pts !== 'number' || !o.done) throw 0; S = Object.assign(defaults(), o); ensureDay(); save(); toast('تم الاسترجاع ✔'); render(); } catch (er) { toast('الكود غير صالح'); } break;
     case 'reset': if (!V.confirmReset) { V.confirmReset = true; render(); } else { const pin = S.pin; S = defaults(); S.pin = pin; save(); V.confirmReset = false; V.v = 'home'; render(); toast('تم التصفير'); } break;
   }
 });
 document.addEventListener('change', async e => {
   const t = e.target; if (!t || t.type !== 'file') return;
+  if (t.id === 'bkf' && t.files[0]) { try { const o = JSON.parse(await t.files[0].text()); if (typeof o.pts !== 'number' || !o.done) throw 0; S = Object.assign(defaults(), o); ensureDay(); save(); toast('تم الاسترجاع ✔'); render(); } catch (er) { toast('الملف غير صالح'); } return; }
   if (t.id === 'cf') { let n = Math.max(99, ...Object.keys(S.cheer).map(Number)); for (const f of t.files) { n++; await putAudio('cheer' + n, f); S.cheer[n] = 1; } save(); toast('تم تحميل ' + nf(t.files.length) + ' ملف ✔'); render(); }
   if (t.id === 'ck_stage' || t.id === 'ck_gift') { const k = t.id.slice(3); if (t.files[0]) { await putAudio('cheerK_' + k, t.files[0]); S.cheerK = S.cheerK || {}; S.cheerK[k] = 1; save(); toast('تم ✔'); render(); } }
 });
