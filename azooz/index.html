@@ -585,7 +585,7 @@ function animateAvatar() {
 }
 const PHR = ['أحسنت يا بطل!', 'ممتاز يا عزوز! شاطر قوي!', 'برافو عليك يا حبيبي!', 'إنت بتتقدّم يا بطل، كمّل كده!', 'مستواك بيعلى كل يوم!', 'عظمة عظمة يا عزوز!'];
 const RECS = {husary:{n:'الشيخ الحصري', f:'Husary_128kbps'}, minshawi:{n:'الشيخ المنشاوي', f:'Minshawy_Murattal_128kbps'}, muallim:{n:'الحصري (معلّم)', f:'Husary_Muallim_128kbps'}};
-const CLIPS = ['audio/c1.mp3', 'audio/c2.mp3', 'audio/c3.mp3', 'audio/c4.mp3', 'audio/c5.mp3', 'audio/c6.mp3', 'audio/c7.mp3', 'audio/c8.mp3', 'audio/c9.mp3', 'audio/c10.mp3', 'audio/c11.mp3', 'audio/c12.mp3'];
+const CLIPS = ['audio/c1.mp3', 'audio/c2.mp3', 'audio/c3.mp3', 'audio/c4.mp3', 'audio/c5.mp3', 'audio/c6.mp3', 'audio/c7.mp3', 'audio/c8.mp3', 'audio/c9.mp3', 'audio/c10.mp3', 'audio/c11.mp3', 'audio/c12.mp3', 'audio/c13.mp3'];
 function playClip(i) { return new Promise(res => { try { const a = new Audio(CLIPS[i]); a.onerror = () => res(false); a.play().then(() => res(true)).catch(() => res(false)); } catch (e) { res(false); } }); }
 async function cheer(tx, kind) {
   if (!S.voice) return;
@@ -594,7 +594,7 @@ async function cheer(tx, kind) {
   { const ids = Object.keys(S.cheer || {}).filter(k => +k >= 100); /* only uploaded ElevenLabs files, never the old mic recordings */
     if (ids.length && kind !== 'retry') { try { const b = await getAudio('cheer' + ids[Math.floor(Math.random() * ids.length)]); if (b) { await new Audio(URL.createObjectURL(b)).play(); return; } } catch (e) {} } }
   if (kind === 'retry') return;
-  const pool = CLIPS.map((_, i) => i).filter(i => i !== S.giftClip && i !== S.stageClip && i !== S.retryClip && i !== 11 && !(S.clipOff || {})[i]);
+  const pool = CLIPS.map((_, i) => i).filter(i => i !== S.giftClip && i !== S.stageClip && i !== S.retryClip && i !== 11 && i !== 12 && !(S.clipOff || {})[i]);
   if (pool.length) await playClip(pool[Math.floor(Math.random() * pool.length)]);
 }
 let mr = null, mchunks = [];
@@ -912,7 +912,7 @@ function markRev(sid) {
   if (!S.done[sid]) return; S.revAt[sid] = today(); hd().r++;
   if (S.rv.date === today() && S.rv.ids.includes(sid) && !S.rv.got[sid]) {
     S.rv.got[sid] = 1; addPts(1, 'مراجعة ' + BY[sid].name, {once: 'rev:' + sid});
-    if (S.rv.ids.every(i => S.rv.got[i])) addPts(1, 'خلّصت مراجعة اليوم', {once: 'revall'});
+    if (S.rv.ids.every(i => S.rv.got[i]) && addPts(1, 'خلّصت مراجعة اليوم', {once: 'revall', noCheer: true})) setTimeout(() => { if (S.voice) playClip(12); }, 1200);
   }
   save();
 }
