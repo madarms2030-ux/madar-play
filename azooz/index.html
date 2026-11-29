@@ -239,7 +239,7 @@ let S = (function () {
   try { const s = localStorage.getItem(KEY); if (s) return Object.assign(defaults(), JSON.parse(s)); } catch (e) {}
   return defaults();
 })();
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { try { S.ts = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (typeof syncPush === 'function') syncPush(); }
 function ensureDay() {
   if (S.daily.date !== today()) S.daily = {date:today(), once:{}};
 }
@@ -538,6 +538,7 @@ function parentView() {
   const pg = pendingGifts();
   const opts = ORDER.filter(i => !S.done[i]).map(i => `<option value="${i}">${esc(BY[i].name)}</option>`).join('');
   return topbar('لوحة بابا 🔐 · ' + S.name, 'home') + `
+  ${syncHtml()}
   <div class="card"><h3>الإعدادات</h3><div class="row2" style="margin-top:8px"><input type="text" id="pname" value="${esc(S.name)}" placeholder="الاسم"><input type="text" id="ppin" value="${esc(S.pin)}" placeholder="الرقم السري" style="width:110px" inputmode="numeric"></div>
   <div class="row2"><label style="flex:1">كل كم نقطة هدية؟</label><input type="number" id="pevery" value="${S.every}" style="width:100px" inputmode="numeric"></div>
   <div class="row2"><label style="flex:1">نسبة قبول المايك ٪ (أقل = أسهل)</label><input type="number" id="pthr" value="${S.thr}" style="width:90px" inputmode="numeric"></div>
@@ -1133,6 +1134,11 @@ document.addEventListener('click', async e => {
     case 'install': if (deferredInstall) { deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch (er) {} deferredInstall = null; render(); } break;
     case 'iostip': S.iosTip = 1; save(); render(); break;
     case 'repshare': { const t = reportText(); try { if (navigator.share) await navigator.share({text: t}); else { await navigator.clipboard.writeText(t); toast('تم نسخ التقرير ✔'); } } catch (er) { try { await navigator.clipboard.writeText(t); toast('تم نسخ التقرير ✔'); } catch (e2) {} } break; }
+    case 'syncon': { const al = 'abcdefghjkmnpqrstuvwxyz23456789', a = new Uint8Array(12); crypto.getRandomValues(a); const c = Array.from(a, x => al[x % al.length]).join(''); try { localStorage.setItem('azooz-sync', c); } catch (er) {} await syncPull(); toast('تم التفعيل ✔ احفظ الرمز'); render(); break; }
+    case 'synccode': { const c = ($('#syc').value || '').trim().toLowerCase(); if (c.length < 8) { toast('الرمز قصير'); break; } try { localStorage.setItem('azooz-sync', c); } catch (er) {} await syncPull(); toast(SY.err ? 'تعذّر الاتصال' : 'تم الربط ✔'); render(); break; }
+    case 'syncnow': await syncPushNow(); await syncPull(); toast(SY.err ? 'فشلت المزامنة' : 'تمت المزامنة ✔'); render(); break;
+    case 'synclink': { const u = location.origin + location.pathname + '?sync=' + syncCode(); try { await navigator.clipboard.writeText(u); toast('تم نسخ الرابط ✔'); } catch (er) { prompt('انسخ الرابط', u); } break; }
+    case 'syncoff': try { localStorage.removeItem('azooz-sync'); } catch (er) {} toast('تم الإيقاف على هذا الجهاز'); render(); break;
     case 'bkfile': { const blob = new Blob([JSON.stringify(S)], {type: 'application/json'}), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'azooz-backup-' + today() + '.json'; document.body.appendChild(a); a.click(); a.remove(); S.bkAt = Date.now(); save(); toast('تم تنزيل النسخة ✔'); render(); break; }
     case 'tohub': V.v = 'hub'; render(); break;
     case 'hub': V.v = 'hub'; V.sl = null; render(); break;
@@ -1214,6 +1220,40 @@ document.addEventListener('change', async e => {
 });
 document.addEventListener('click', e => { const h = e.target.closest && e.target.closest('.heroav'); if (h) { h.classList.remove('jump'); void h.offsetWidth; h.classList.add('jump'); cheer(); } });
 let _sb = SC(); window.addEventListener('resize', () => { if (SC() !== _sb) { _sb = SC(); if (V.v === 'home') render(); } });
+
+/* ---------- cloud sync across devices (Supabase RPC, family code) ---------- */
+var SYNC_URL = 'https://qofrxlljbwrwecinqwlx.supabase.co', SYNC_KEY = 'sb_publishable_xRRtLk7Rvd-nrjetsZK1xg_4MzBdJ6k', SY = {at: 0, err: 0}, _spT = 0;
+function syncCode() { try { return localStorage.getItem('azooz-sync') || ''; } catch (e) { return ''; } }
+async function rpc(fn, body) { const r = await fetch(SYNC_URL + '/rest/v1/rpc/' + fn, {method: 'POST', keepalive: true, headers: {apikey: SYNC_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(body)}); if (!r.ok) throw new Error('sync'); const t = await r.text(); return t ? JSON.parse(t) : null; }
+function syncPush() { if (!syncCode()) return; clearTimeout(_spT); _spT = setTimeout(syncPushNow, 1500); }
+async function syncPushOne(pid, o) { const c = syncCode(); if (!c || !o || typeof o.pts !== 'number') return; await rpc('azooz_put', {p_code: c, p_prof: pid, p_data: o, p_ts: o.ts || Date.now()}); }
+async function syncPushNow() { try { await syncPushOne(PID, S); SY.at = Date.now(); SY.err = 0; } catch (e) { SY.err = 1; } }
+async function syncPull() {
+  const c = syncCode(); if (!c) return;
+  try {
+    const rows = await rpc('azooz_get', {p_code: c}) || [], have = {}; let changed = false;
+    for (const r of rows) {
+      if (!PROFS[r.prof]) continue; have[r.prof] = 1;
+      const lo = r.prof === PID ? S : peekP(r.prof), lts = (lo && lo.ts) || 0, lp = lo && typeof lo.pts === 'number' ? lo.pts : 0, cp = (r.data && r.data.pts) || 0, cts = Number(r.ts) || 0;
+      const useCloud = lo ? ((lp === 0 && cp > 0) || (lts ? cts > lts : cp > lp)) : true;
+      if (useCloud) { const d = Object.assign({}, r.data, {ts: cts}); try { localStorage.setItem(PROFS[r.prof].key, JSON.stringify(d)); } catch (e) {} if (r.prof === PID) { S = Object.assign(defaults(), d); ensureDay(); changed = true; } }
+      else if (lts > cts || (!lts && lp > cp)) await syncPushOne(r.prof, lo);
+    }
+    for (const pid of Object.keys(PROFS)) if (!have[pid]) { const lo = pid === PID ? S : peekP(pid); if (lo) await syncPushOne(pid, lo); }
+    SY.at = Date.now(); SY.err = 0;
+    if (changed && ['home', 'parent', 'hub'].includes(V.v)) render();
+  } catch (e) { SY.err = 1; }
+}
+function syncHtml() {
+  const c = syncCode();
+  return `<div class="card"><h3>☁️ حفظ التقدّم على كل الأجهزة</h3>` + (c
+    ? `<p class="small">مفعّل ✔ — الرمز: <b dir="ltr" style="user-select:all">${esc(c)}</b><br>${SY.err ? '⚠️ آخر مزامنة فشلت — تأكد من الإنترنت' : 'آخر مزامنة: ' + (SY.at ? new Date(SY.at).toLocaleTimeString('ar') : 'لسه')}</p><div class="row2"><button class="btn block sm" data-act="syncnow">🔄 مزامنة الآن</button><button class="btn ghost block sm" data-act="synclink">📋 نسخ رابط الجهاز الجديد</button></div><button class="btn ghost block sm" data-act="syncoff" style="margin-top:6px">إيقاف على هذا الجهاز</button>`
+    : `<p class="small">فعّلها مرة واحدة هنا، وبعدين على كل جهاز اكتب نفس الرمز. (الصور والأصوات الخاصة تفضل على جهازها.)</p><button class="btn block sm" data-act="syncon">☁️ تفعيل وإنشاء رمز</button><div class="row2" style="margin-top:8px"><input type="text" id="syc" dir="ltr" placeholder="أو اكتب رمز الأسرة هنا"><button class="btn ghost sm" data-act="synccode">ربط</button></div>`) + `</div>`;
+}
+(function () { try { const u = new URL(location.href), c = u.searchParams.get('sync'); if (c && c.length >= 8) { localStorage.setItem('azooz-sync', c); u.searchParams.delete('sync'); history.replaceState(null, '', u.pathname + u.search + u.hash); } } catch (e) {} })();
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (syncCode()) syncPushNow(); } else syncPull(); });
+setTimeout(syncPull, 300);
+
 render();
 </script>
 </body>
