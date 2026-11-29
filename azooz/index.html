@@ -4,7 +4,7 @@
 <!-- v9-elevenlabs-only -->
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta charset="utf-8">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f6b4f"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="حفظ عزوز"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f6b4f"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="حفظ عزوز"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script>try{var p=new URLSearchParams(location.search).get('p')||localStorage.getItem('azooz-active');if(p==='moda'){document.querySelector('link[rel=manifest]').href='manifest-moda.webmanifest';document.querySelector('link[rel=apple-touch-icon]').href='apple-touch-icon-moda.png';document.querySelector('meta[name=theme-color]').content='#9b3d94';document.querySelector('meta[name=apple-mobile-web-app-title]').content='حفظ مودة';document.title='لعبة حفظ مودة'}}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لعبة حفظ عزوز</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -211,6 +211,7 @@ a.btn{display:inline-block;text-decoration:none}
 @keyframes spinw{to{transform:rotate(1080deg)}}.spinw{animation:spinw 1.4s cubic-bezier(.2,.7,.2,1) forwards}
 .slp{position:fixed;inset:0;background:linear-gradient(#0b1030,#1b2559);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:50;gap:14px;padding:20px}.moon{font-size:96px;filter:drop-shadow(0 0 24px #f2e6a0);animation:zbob 4s ease-in-out infinite}.twk{font-size:26px;letter-spacing:8px;animation:twk 2.4s ease-in-out infinite}@keyframes twk{50%{opacity:.35}}
 .zoopen{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;align-items:flex-end;background:linear-gradient(#bfe8c9,#8fd09f);border-radius:22px;padding:16px;min-height:170px;margin-bottom:10px}.zoo{background:none;border:0;line-height:1;animation:zbob 2.4s ease-in-out infinite}@keyframes zbob{50%{transform:translateY(-10px)}}
+.prof{display:flex;gap:8px;margin:8px 0}.pb{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;border:3px solid var(--line);border-radius:18px;padding:8px 6px;font-family:inherit;font-weight:700;font-size:16px;color:var(--ink)}.pb.on{border-color:var(--g);background:var(--g);color:#fff;box-shadow:0 4px 0 var(--g2)}.pb .pe{font-size:24px}.pb small{opacity:.85;font-size:12px}
 </style>
 </head>
 <body>
@@ -226,9 +227,11 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const today = () => new Date().toLocaleDateString('en-CA');
 
 /* ---------- state ---------- */
-const KEY = 'azooz-quran-v1';
+const PROFS = {azooz: {key: 'azooz-quran-v1', n: 'عزوز', e: '🧒', fem: false}, moda: {key: 'azooz-quran-moda', n: 'مودة', e: '👧', fem: true}};
+const PID = (() => { let p = null; try { p = new URLSearchParams(location.search).get('p'); } catch (e) {} if (p && PROFS[p]) { try { localStorage.setItem('azooz-active', p); } catch (e) {} return p; } try { p = localStorage.getItem('azooz-active'); } catch (e) {} return PROFS[p] ? p : 'azooz'; })();
+const KEY = PROFS[PID].key;
 function defaults() {
-  return { name:'عزوز', pin:'1234', pts:0, ay:{}, done:{}, sound:true, streak:0, last:'',
+  return { name:PROFS[PID].n, pin:sharedPin(), fem:PROFS[PID].fem, rndCheer:false, pts:0, ay:{}, done:{}, sound:true, streak:0, last:'',
     every:30, gd:0, openAll:false, thr:60, voice:true, cheer:{}, cheerK:{}, rec:'husary', giftClip:-1, stageClip:-1, retryClip:-1, clipOff:{}, clipInit:0, shop:[{id:1,e:'🎮',n:'لعبة صغيرة',c:30,st:0},{id:2,e:'🧩',n:'لعبة تركيب',c:60,st:0},{id:3,e:'🚗',n:'سيارات',c:90,st:0},{id:4,e:'🎁',n:'لعبة كبيرة',c:150,st:0}], shopNext:5, lant:[], compStage:0, avId:0,
     daily:{date:'', once:{}}, log:[], hist:{}, hard:{}, rv:{date:'', ids:[], got:{}}, revAt:{}, bkAt:0, nqc:0, spinDay:'', iosTip:0, speed:{}, pzn:0, rvc:{}, stSeen:{}, moda:{n:'مودة', h:{}}, famGoal:40, famPrize:'🍦 خروجة آيس كريم' };
 }
@@ -240,7 +243,7 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e
 function ensureDay() {
   if (S.daily.date !== today()) S.daily = {date:today(), once:{}};
 }
-if (S.clipInit !== 2) { S.clipInit = 2; S.stageClip = 8; S.clipOff = Object.assign({6: true, 7: true}, S.clipOff || {}); save(); }
+if (S.clipInit !== 2) { S.clipInit = 2; S.stageClip = 8; S.clipOff = Object.assign({6: true, 7: true}, S.clipOff || {}); if (S.fem) Object.assign(S.clipOff, {9: true, 10: true, 11: true, 12: true}); save(); }
 ensureDay();
 
 /* ---------- sounds ---------- */
@@ -282,7 +285,7 @@ async function delAudio(id) {
 let pendingReward = false;
 function toast(msg) {
   const old = $('.toast'); if (old) old.remove();
-  const d = document.createElement('div'); d.className = 'toast'; d.textContent = msg; document.body.appendChild(d);
+  const d = document.createElement('div'); d.className = 'toast'; d.textContent = gxx(msg); document.body.appendChild(d);
   setTimeout(() => d.remove(), 2200);
 }
 function updateChip() { const c = $('#chip'); if (c) c.textContent = '⭐ ' + nf(S.pts); }
@@ -310,7 +313,7 @@ function celebrate(emoji, title, sub) {
   const l = $('#layer');
   let conf = ''; const em = ['⭐', '🌟', '🎉', '✨', '🌙'];
   for (let i = 0; i < 26; i++) conf += `<span class="conf" style="left:${Math.random() * 95}%;animation-delay:${Math.random() * 1.2}s">${em[i % 5]}</span>`;
-  l.innerHTML = `<div class="ov" data-act="closeov"><div class="modal">${conf}<div class="em">${emoji}</div><h2>${esc(title)}</h2><p>${esc(sub)}</p><button class="btn gold block" data-act="closeov">يلا!</button></div></div>`;
+  l.innerHTML = `<div class="ov" data-act="closeov"><div class="modal">${conf}<div class="em">${emoji}</div><h2>${esc(gxx(title))}</h2><p>${esc(gxx(sub))}</p><button class="btn gold block" data-act="closeov">يلا!</button></div></div>`;
 }
 function askPin(msg = 'اطلب من بابا يكتب الرقم السري') {
   return new Promise(res => {
@@ -381,7 +384,7 @@ function echoUI() {
 async function echoRun(sid) {
   const E = V.echo = {run: true, i: 0, st: 'sheikh', res: []}, vs = BY[sid].verses, pass = Math.max(.4, S.thr / 100 - .1);
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
-  E.st = 'sheikh'; echoUI(); await playClip(11); if (!E.run) return;
+  E.st = 'sheikh'; echoUI(); if (!S.fem) await playClip(11); if (!E.run) return;
   for (let i = 0; i < vs.length && E.run; i++) {
     E.i = i; let best = 0;
     for (let t = 0; t < 2 && E.run; t++) {
@@ -466,8 +469,8 @@ function homeView() {
   const cur = ORDER.find(i => !S.done[i]);
   const doneN = ORDER.filter(i => S.done[i]).length;
   const curCard = cur ? `<div class="sec">مرحلتك الآن 🚀</div><button class="sc" style="border-color:var(--g);border-width:3px;background:#e9f7ee" data-act="surah" data-id="${cur}"><div class="p">المرحلة ${nf(ORDER.indexOf(cur) + 1)} من ${nf(ORDER.length)}</div><div class="n" style="font-size:30px">سورة ${esc(BY[cur].name)}</div><div class="p">${nf(memCount(cur))} من ${nf(BY[cur].verses.length)} آيات محفوظة</div><div class="mini"><i style="width:${memCount(cur) / BY[cur].verses.length * 100}%"></i></div></button>` : `<div class="banner">🏆 ما شاء الله! أنهيت كل جزء عمّ</div>`;
-  return `<div class="top"><h2>لعبة الحفظ 🌙</h2><button class="back" data-act="parent" aria-label="لوحة بابا">🔐</button></div>
-  <div class="hero"><img class="heroav" src="img/azooz.png" alt="" onerror="this.remove()"><div class="hi">أهلًا يا بطل</div><div class="name">${esc(S.name)}</div>
+  return `<div class="top"><h2>لعبة الحفظ 🌙</h2><button class="back" data-act="parent" aria-label="لوحة بابا">🔐</button></div>${profBar()}
+  <div class="hero">${AVURL ? '<span class="heroav" style="height:auto">' + avImg(112) + '</span>' : S.fem ? '<img class="heroav" src="img/moda.png" alt="" onerror="this.outerHTML=\'<div class=heroav style=font-size:100px;line-height:1;height:auto>👧</div>\'">' : '<img class="heroav" src="img/azooz.png" alt="" onerror="this.remove()">'}<div class="hi">أهلًا يا بطل</div><div class="name">${esc(S.name)}</div>
   <div class="bigpts"><b id="bigp">${nf(S.pts)}</b><span>نقطة ⭐</span></div>
   <div><span class="lvl">${level()}</span><span class="lvl">🏅 ${nf(doneN)} من ${nf(ORDER.length)} سورة</span>${S.streak > 1 ? `<span class="lvl">🔥 ${nf(S.streak)} أيام</span>` : ''}</div>${goal}</div>
   ${banner}<div class="qrow"><button class="btn" data-act="toshop">🛍️ المتجر</button><button class="btn ghost" data-act="toalbum">📒 الألبوم</button></div><div class="qrow"><button class="btn" style="background:var(--sky);box-shadow:0 5px 0 #1f7cae" data-act="tohub">🎲 العب وتعلّم</button></div>${installHtml()}${revHtml()}${spinHtml()}${compHtml()}${lantHtml()}${curCard}
@@ -534,15 +537,17 @@ function reciteView() {
 function parentView() {
   const pg = pendingGifts();
   const opts = ORDER.filter(i => !S.done[i]).map(i => `<option value="${i}">${esc(BY[i].name)}</option>`).join('');
-  return topbar('لوحة بابا 🔐', 'home') + `
+  return topbar('لوحة بابا 🔐 · ' + S.name, 'home') + `
   <div class="card"><h3>الإعدادات</h3><div class="row2" style="margin-top:8px"><input type="text" id="pname" value="${esc(S.name)}" placeholder="الاسم"><input type="text" id="ppin" value="${esc(S.pin)}" placeholder="الرقم السري" style="width:110px" inputmode="numeric"></div>
   <div class="row2"><label style="flex:1">كل كم نقطة هدية؟</label><input type="number" id="pevery" value="${S.every}" style="width:100px" inputmode="numeric"></div>
   <div class="row2"><label style="flex:1">نسبة قبول المايك ٪ (أقل = أسهل)</label><input type="number" id="pthr" value="${S.thr}" style="width:90px" inputmode="numeric"></div>
   <div class="row2"><label style="flex:1">القارئ (تصحيح وسماع)</label><select id="prec" style="padding:8px;border-radius:12px;border:2px solid var(--line);font:inherit">${Object.keys(RECS).map(k => `<option value="${k}" ${S.rec === k ? 'selected' : ''}>${RECS[k].n}</option>`).join('')}</select></div>
   <label class="small" style="display:block;margin-bottom:4px"><input type="checkbox" id="pvoice" ${S.voice ? 'checked' : ''}> أصوات التشجيع (أحسنت يا بطل…)</label>
+  <label class="small" style="display:block;margin-bottom:4px"><input type="checkbox" id="prnd" ${S.rndCheer ? 'checked' : ''}> تشجيع عشوائي بعد الإنجازات (قد يتداخل مع القراءة)</label>
   <label class="small" style="display:block;margin-bottom:4px"><input type="checkbox" id="psnd" ${S.sound ? 'checked' : ''}> الأصوات</label>
   <label class="small" style="display:block"><input type="checkbox" id="pall" ${S.openAll ? 'checked' : ''}> فتح كل المراحل (بدون ترتيب)</label>
   <button class="btn block" style="margin-top:8px" data-act="psave">حفظ الإعدادات</button></div>
+  <div class="card"><h3>📷 صورة ${esc(S.name)}</h3><p class="small" style="margin:4px 0 8px">تُحفظ على هذا الجهاز فقط ولا تُرفع للموقع.</p><div class="row2"><label class="btn sm">اختيار صورة<input type="file" id="avf" accept="image/*" hidden></label><button class="btn ghost sm" data-act="avclear">إزالة</button></div></div>
   <div class="card"><h3>🎙️ أصوات تشجيع بصوتك</h3><p class="small" style="margin:4px 0 8px">سجّل جمل مثل «أحسنت يا بطل!» «ما شاء الله عليك!» — يسمعها عزوز بصوت بابا. بدونها تشتغل أصوات الجهاز.</p>
   ${[0, 1, 2, 3].map(i => `<div class="row2"><span style="flex:1">جملة ${nf(i + 1)} ${S.cheer[i] ? '✅' : '—'}</span><button class="btn ${V.recIdx === i ? 'coral' : 'ghost'} sm" data-act="${V.recIdx === i ? 'recstop' : 'recgo'}" data-i="${i}">${V.recIdx === i ? '⏹ أوقف' : '🎙️ سجّل'}</button>${S.cheer[i] ? `<button class="btn ghost sm" data-act="recplay" data-i="${i}">▶</button><button class="btn ghost sm" data-act="recdel" data-i="${i}">🗑</button>` : ''}</div>`).join('')}</div>
   <div class="card"><h3>🎧 أصوات التشجيع الجاهزة (مصري)</h3><p class="small" style="margin:4px 0 8px">اسمع كل صوت ▶ وحدّد اللي يناسب «الهدية» 🎁 أو «المرحلة» ⭐ أو «قول تاني» 🔁 (تشتغل لما يغلط)، وأوقف أي صوت 🔇 ما يعجبك. الباقي يشتغل عشوائيًا عند كل إنجاز.</p>
@@ -568,7 +573,7 @@ function parentView() {
 }
 
 /* ---------- journey map ---------- */
-function avatarHtml() { return `<img src="img/azooz.png" alt="" onerror="this.replaceWith(document.createTextNode('🦁'))">`; }
+function avatarHtml() { if (AVURL) return avImg(66, 'display:block'); if (S.fem) return `<img src="img/moda.png" alt="" onerror="this.replaceWith(document.createTextNode('👧'))">`; return `<img src="img/azooz.png" alt="" onerror="this.replaceWith(document.createTextNode('🦁'))">`; }
 function animateAvatar() {
   const cur = $('#mapcur'); if (!cur || V.v !== 'home') return;
   const curId = +cur.dataset.id, prev = S.avId && S.avId !== curId ? document.querySelector('.node[data-id="' + S.avId + '"]') : null;
@@ -591,8 +596,10 @@ const CLIPS = ['audio/c1.mp3', 'audio/c2.mp3', 'audio/c3.mp3', 'audio/c4.mp3', '
 function playClip(i) { return new Promise(res => { try { const a = new Audio(CLIPS[i]); a.onerror = () => res(false); a.play().then(() => res(true)).catch(() => res(false)); } catch (e) { res(false); } }); }
 async function cheer(tx, kind) {
   if (!S.voice) return;
+  if (!kind && (!S.rndCheer || V.v === 'echo' || (V.mic && V.mic.state === 'listen'))) return;
   { const ci = kind === 'gift' ? S.giftClip : kind === 'stage' ? S.stageClip : kind === 'retry' ? S.retryClip : -1; if (ci >= 0 && await playClip(ci)) return; }
   if (kind && S.cheerK && S.cheerK[kind]) { try { const b = await getAudio('cheerK_' + kind); if (b) { await new Audio(URL.createObjectURL(b)).play(); return; } } catch (e) {} }
+  if (!S.rndCheer) return;
   { const ids = Object.keys(S.cheer || {}).filter(k => +k >= 100); /* only uploaded ElevenLabs files, never the old mic recordings */
     if (ids.length && kind !== 'retry') { try { const b = await getAudio('cheer' + ids[Math.floor(Math.random() * ids.length)]); if (b) { await new Audio(URL.createObjectURL(b)).play(); return; } } catch (e) {} } }
   if (kind === 'retry') return;
@@ -810,7 +817,7 @@ function render() {
   const a = $('#app');
   stopRec();
   if (V.v !== 'sleep') stopSleep();
-  a.innerHTML = VIEWS[V.v] ? VIEWS[V.v]() : V.v === 'home' ? homeView() : V.v === 'surah' ? surahView() : V.v === 'ayah' ? ayahView() : V.v === 'recite' ? reciteView() : V.v === 'echo' ? echoView() : V.v === 'shop' ? shopView() : V.v === 'album' ? albumView() : parentView();
+  a.innerHTML = gxx(VIEWS[V.v] ? VIEWS[V.v]() : V.v === 'home' ? homeView() : V.v === 'surah' ? surahView() : V.v === 'ayah' ? ayahView() : V.v === 'recite' ? reciteView() : V.v === 'echo' ? echoView() : V.v === 'shop' ? shopView() : V.v === 'album' ? albumView() : parentView());
   if ((V.v === 'ayah' && V.tab === 0) || V.v === 'recite') micUI();
   if (V.v === 'echo') echoUI();
   if (V.v === 'surah') mountPlayer();
@@ -915,7 +922,7 @@ function markRev(sid) {
   if (!S.done[sid]) return; S.revAt[sid] = today(); hd().r++; S.rvc[sid] = (S.rvc[sid] || 0) + 1;
   if (S.rv.date === today() && S.rv.ids.includes(sid) && !S.rv.got[sid]) {
     S.rv.got[sid] = 1; addPts(1, 'مراجعة ' + BY[sid].name, {once: 'rev:' + sid});
-    if (S.rv.ids.every(i => S.rv.got[i]) && addPts(1, 'خلّصت مراجعة اليوم', {once: 'revall', noCheer: true})) setTimeout(() => { if (S.voice) playClip(12); }, 1200);
+    if (S.rv.ids.every(i => S.rv.got[i]) && addPts(1, 'خلّصت مراجعة اليوم', {once: 'revall', noCheer: true})) setTimeout(() => { if (S.voice && !S.fem) playClip(12); }, 1200);
   }
   save();
 }
@@ -1035,12 +1042,15 @@ function storyView() {
   <div class="row2">${P.i > 0 ? '<button class="btn ghost block" data-act="stprev">➜ السابق</button>' : ''}<button class="btn gold block" data-act="stnext">${last ? 'خلّصت القصة ✅' : 'التالي ⬅'}</button></div>`;
 }
 /* 5. family league */
-function modaWeek() { let s = 0; for (let i = 0; i < 7; i++) { const d = new Date(); d.setDate(d.getDate() - i); s += S.moda.h[d.toLocaleDateString('en-CA')] || 0; } return s; }
+function peekP(pid) { try { return JSON.parse(localStorage.getItem(PROFS[pid].key)); } catch (e) { return null; } }
+function weekP(o) { let s = 0; for (let i = 0; i < 7; i++) { const d = new Date(); d.setDate(d.getDate() - i); const h = o && o.hist && o.hist[d.toLocaleDateString('en-CA')]; s += h ? h.p : 0; } return s; }
+function famCfg() { try { return Object.assign({goal: 40, prize: '🍦 خروجة آيس كريم'}, JSON.parse(localStorage.getItem('azooz-fam')) || {}); } catch (e) { return {goal: 40, prize: '🍦 خروجة آيس كريم'}; } }
 function famView() {
-  const a = weekTot().t.p, m = modaWeek(), g = S.famGoal, tot = a + m, bar = (v, c) => `<div class="bar" style="background:#f1ead2;height:16px"><i style="width:${Math.min(100, v / g * 100)}%;background:${c}"></i></div>`;
-  return topbar('دوري العائلة 🏆', 'hub') + `<div class="card" style="text-align:center"><div style="font-size:46px">${tot >= g ? '🎉' : '🏆'}</div><h3 style="margin:4px 0">الجائزة: ${esc(S.famPrize)}</h3>${bar(tot, 'var(--gold)')}<p style="margin:8px 0 0">${nf(tot)} من ${nf(g)} نقطة معًا هذا الأسبوع</p>${tot >= g ? '<div class="banner">كسبتوا الجائزة! 🎁 روحوا لبابا</div>' : ''}</div>
-  <div class="card"><div class="row2"><span style="flex:1">🧒 ${esc(S.name)}</span><b>${nf(a)}</b></div>${bar(a, 'var(--g)')}<div class="row2" style="margin-top:10px"><span style="flex:1">👧 ${esc(S.moda.n)}</span><b>${nf(m)}</b></div>${bar(m, 'var(--sky)')}</div>
-  ${V.famEdit ? `<div class="card"><div class="row2"><input type="text" id="fmn" value="${esc(S.moda.n)}" style="flex:1"><input type="number" id="fmg" value="${S.famGoal}" style="width:78px" inputmode="numeric"></div><input type="text" id="fmp" value="${esc(S.famPrize)}" style="width:100%;margin:6px 0"><div class="row2">${[-1, 1, 5].map(n => `<button class="btn ${n < 0 ? 'coral' : 'gold'} sm block" data-act="modapts" data-n="${n}">${n > 0 ? '+' : ''}${n} لـ${esc(S.moda.n)}</button>`).join('')}</div><button class="btn block" style="margin-top:8px" data-act="famsave">حفظ ✔</button></div>` : '<button class="btn ghost sm block" data-act="famedit">✏️ بابا (نقاط وهدف وجائزة)</button>'}`;
+  const c = famCfg(), ids = Object.keys(PROFS), get = pid => pid === PID ? S : peekP(pid), rows = ids.map(pid => ({pid, n: pid === PID ? S.name : ((get(pid) || {}).name || PROFS[pid].n), p: weekP(get(pid))})), tot = rows.reduce((x, r) => x + r.p, 0), g = c.goal;
+  const bar = (v, col) => `<div class="bar" style="background:#f1ead2;height:16px"><i style="width:${Math.min(100, v / g * 100)}%;background:${col}"></i></div>`;
+  return topbar('دوري العائلة 🏆', 'hub') + `<div class="card" style="text-align:center"><div style="font-size:46px">${tot >= g ? '🎉' : '🏆'}</div><h3 style="margin:4px 0">الجائزة: ${esc(c.prize)}</h3>${bar(tot, 'var(--gold)')}<p style="margin:8px 0 0">${nf(tot)} من ${nf(g)} نقطة معًا هذا الأسبوع</p>${tot >= g ? '<div class="banner">كسبتوا الجائزة! 🎁 روحوا لبابا</div>' : ''}</div>
+  <div class="card">${rows.map((r, i) => `<div class="row2" style="${i ? 'margin-top:10px' : ''}"><span style="flex:1">${PROFS[r.pid].e} ${esc(nz(r.n))}</span><b>${nf(r.p)}</b></div>${bar(r.p, i ? 'var(--sky)' : 'var(--g)')}`).join('')}</div>
+  ${V.famEdit ? `<div class="card"><div class="row2"><label style="flex:1">النقاط المطلوبة معًا</label><input type="number" id="fmg" value="${g}" style="width:78px" inputmode="numeric"></div><input type="text" id="fmp" value="${esc(c.prize)}" style="width:100%;margin:6px 0"><button class="btn block" data-act="famsave">حفظ ✔</button></div>` : '<button class="btn ghost sm block" data-act="famedit">✏️ بابا (الهدف والجائزة)</button>'}`;
 }
 /* 6. sleep */
 let sleepAu = null, sleepRun = false;
@@ -1066,6 +1076,28 @@ async function sleepLoop() {
   if (V.v === 'sleep' && V.sl === P) { stopSleep(); P.state = 'end'; render(); }
 }
 const VIEWS = {hub: hubView, speed: speedView, pz: pzView, zoo: zooView, story: storyView, fam: famView, sleep: sleepView};
+
+
+/* ---------- profiles ---------- */
+function sharedPin() { try { return JSON.parse(localStorage.getItem('azooz-quran-v1')).pin || '1234'; } catch (e) { return '1234'; } }
+const gx = t => String(t).replace(/يا بطل(?!ة)/g, 'يا بطلة').replace(/شاطر(?!ة)/g, 'شاطرة').replace(/عزوز/g, S.name);
+const gxx = h => S.fem ? gx(h) : h;
+const nz = n => String(n).replace(/عزوز/g, 'عز\u200Cوز');
+function profBar() {
+  return `<div class="prof">${Object.keys(PROFS).map(pid => { const o = pid === PID ? S : peekP(pid), p = o && typeof o.pts === 'number' ? o.pts : 0, n = nz(pid === PID ? S.name : ((o && o.name) || PROFS[pid].n)); return `<button class="pb ${pid === PID ? 'on' : ''}" data-act="prof" data-p="${pid}"><span class="pe">${PROFS[pid].e}</span><span>${esc(n)}</span><small>⭐ ${nf(p)}</small></button>`; }).join('')}</div>`;
+}
+if (PID === 'moda') { const r = document.documentElement.style; r.setProperty('--g', '#9b3d94'); r.setProperty('--g2', '#762d70'); }
+
+
+/* ---------- local photo avatar (stays on this device only) ---------- */
+let AVURL = null;
+const avImg = (h, extra = '') => `<img src="${AVURL}" alt="" style="width:calc(${h}px*var(--s));height:calc(${h}px*var(--s));border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.3);${extra}">`;
+getAudio('avatar_' + PID).then(b => { if (b) { AVURL = URL.createObjectURL(b); if (V.v === 'home') render(); } }).catch(() => {});
+async function setAvatarFile(f) {
+  const bm = await createImageBitmap(f), m = Math.min(bm.width, bm.height), c = document.createElement('canvas'); c.width = c.height = 256;
+  c.getContext('2d').drawImage(bm, (bm.width - m) / 2, (bm.height - m) * 0.25, m, m, 0, 0, 256, 256);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .85)); await putAudio('avatar_' + PID, blob); AVURL = URL.createObjectURL(blob); toast('تم حفظ الصورة على جهازك ✔'); render();
+}
 
 /* ---------- events ---------- */
 document.addEventListener('click', async e => {
@@ -1115,8 +1147,9 @@ document.addEventListener('click', async e => {
     case 'stprev': if (V.st && V.st.i > 0) { V.st.i--; render(); } break;
     case 'stnext': { const P = V.st; if (!P) break; if (P.i < STORIES[P.id].length - 1) { P.i++; render(); } else { S.stSeen[P.id] = 1; save(); addPts(1, 'قصة ' + BY[P.id].name, {once: 'story:' + P.id}); V.st = null; render(); } break; }
     case 'famedit': if (await askPin('بابا: تعديل دوري العائلة')) { V.famEdit = true; render(); } break;
-    case 'modapts': { const t = today(); S.moda.h[t] = Math.max(0, (S.moda.h[t] || 0) + (+d.n)); save(); toast((+d.n > 0 ? '+' : '') + d.n + ' لـ' + S.moda.n); render(); break; }
-    case 'famsave': S.moda.n = ($('#fmn').value || '').trim() || 'مودة'; S.famGoal = Math.max(5, Math.floor(+$('#fmg').value) || 40); S.famPrize = ($('#fmp').value || '').trim() || '🍦 خروجة آيس كريم'; V.famEdit = false; save(); toast('تم الحفظ ✔'); render(); break;
+    case 'famsave': try { localStorage.setItem('azooz-fam', JSON.stringify({goal: Math.max(5, Math.floor(+$('#fmg').value) || 40), prize: ($('#fmp').value || '').trim() || '🍦 خروجة آيس كريم'})); } catch (er) {} V.famEdit = false; toast('تم الحفظ ✔'); render(); break;
+    case 'avclear': await delAudio('avatar_' + PID); AVURL = null; toast('تمت الإزالة'); render(); break;
+    case 'prof': if (d.p !== PID && PROFS[d.p]) { save(); try { localStorage.setItem('azooz-active', d.p); } catch (er) {} const u = new URL(location.href); u.searchParams.set('p', d.p); location.replace(u.toString()); } break;
     case 'slmin': V.sl.mins = +d.m; render(); break;
     case 'slgo': { const P = V.sl; P.state = 'run'; P.endAt = Date.now() + P.mins * 60000; P.left = P.mins; sleepRun = true; try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); } catch (er) {} render(); sleepLoop(); break; }
     case 'slstop': stopSleep(); V.v = 'hub'; V.sl = null; render(); break;
@@ -1158,7 +1191,7 @@ document.addEventListener('click', async e => {
     case 'delaud': if (await askPin()) { await delAudio('s' + V.sid); render(); } break;
     case 'give': if (await askPin('بابا: تأكيد تسليم الهدية')) { S.gd = Math.min(S.gd + 1, Math.floor(S.pts / S.every)); save(); celebrate('🎉', 'استمتع بهديتك!', 'كمّل الحفظ يا بطل، والهدية الجاية قريبة'); } break;
     case 'parent': if (await askPin()) { V.v = 'parent'; render(); } break;
-    case 'psave': S.name = $('#pname').value.trim() || 'عزوز'; S.pin = $('#ppin').value.trim() || '1234'; { const ev = Math.max(1, Math.floor(+$('#pevery').value) || 30); if (ev !== S.every) { S.gd = Math.min(S.gd, Math.floor(S.pts / ev)); S.every = ev; } } S.thr = Math.max(30, Math.min(95, Math.floor(+$('#pthr').value) || 60)); S.voice = $('#pvoice').checked; S.rec = $('#prec').value; S.sound = $('#psnd').checked; S.openAll = $('#pall').checked; save(); toast('تم الحفظ ✔'); render(); break;
+    case 'psave': S.rndCheer = $('#prnd').checked; S.name = $('#pname').value.trim() || PROFS[PID].n; S.pin = $('#ppin').value.trim() || '1234'; { const ev = Math.max(1, Math.floor(+$('#pevery').value) || 30); if (ev !== S.every) { S.gd = Math.min(S.gd, Math.floor(S.pts / ev)); S.every = ev; } } S.thr = Math.max(30, Math.min(95, Math.floor(+$('#pthr').value) || 60)); S.voice = $('#pvoice').checked; S.rec = $('#prec').value; S.sound = $('#psnd').checked; S.openAll = $('#pall').checked; save(); toast('تم الحفظ ✔'); render(); break;
     case 'recgo': recStart(+d.i); break;
     case 'recstop': if (mr) try { mr.stop(); } catch (er) {} break;
     case 'recplay': { const b = await getAudio('cheer' + d.i); if (b) new Audio(URL.createObjectURL(b)).play().catch(() => {}); break; }
@@ -1173,6 +1206,7 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('change', async e => {
   const t = e.target; if (!t || t.type !== 'file') return;
+  if (t.id === 'avf' && t.files[0]) { try { await setAvatarFile(t.files[0]); } catch (er) { toast('تعذّر قراءة الصورة'); } return; }
   if (t.id === 'bkf' && t.files[0]) { try { const o = JSON.parse(await t.files[0].text()); if (typeof o.pts !== 'number' || !o.done) throw 0; S = Object.assign(defaults(), o); ensureDay(); save(); toast('تم الاسترجاع ✔'); render(); } catch (er) { toast('الملف غير صالح'); } return; }
   if (t.id === 'cf') { let n = Math.max(99, ...Object.keys(S.cheer).map(Number)); for (const f of t.files) { n++; await putAudio('cheer' + n, f); S.cheer[n] = 1; } save(); toast('تم تحميل ' + nf(t.files.length) + ' ملف ✔'); render(); }
   if (t.id === 'ck_stage' || t.id === 'ck_gift') { const k = t.id.slice(3); if (t.files[0]) { await putAudio('cheerK_' + k, t.files[0]); S.cheerK = S.cheerK || {}; S.cheerK[k] = 1; save(); toast('تم ✔'); render(); } }
