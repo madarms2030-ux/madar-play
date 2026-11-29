@@ -209,6 +209,8 @@ a.btn{display:inline-block;text-decoration:none}
 .bub{display:block;min-width:76px;padding:16px 14px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:radial-gradient(circle at 30% 25%,#fff 0,#c8ebff 38%,#7cc4ef 100%);box-shadow:0 4px 8px rgba(47,159,214,.35);font-family:'Amiri Quran','Scheherazade New',serif;font-size:24px;color:#0b3d5c;animation:flt 3s ease-in-out infinite alternate}
 @keyframes flt{from{transform:translateY(-6px)}to{transform:translateY(7px)}}
 @keyframes spinw{to{transform:rotate(1080deg)}}.spinw{animation:spinw 1.4s cubic-bezier(.2,.7,.2,1) forwards}
+.slp{position:fixed;inset:0;background:linear-gradient(#0b1030,#1b2559);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:50;gap:14px;padding:20px}.moon{font-size:96px;filter:drop-shadow(0 0 24px #f2e6a0);animation:zbob 4s ease-in-out infinite}.twk{font-size:26px;letter-spacing:8px;animation:twk 2.4s ease-in-out infinite}@keyframes twk{50%{opacity:.35}}
+.zoopen{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;align-items:flex-end;background:linear-gradient(#bfe8c9,#8fd09f);border-radius:22px;padding:16px;min-height:170px;margin-bottom:10px}.zoo{background:none;border:0;line-height:1;animation:zbob 2.4s ease-in-out infinite}@keyframes zbob{50%{transform:translateY(-10px)}}
 </style>
 </head>
 <body>
@@ -228,7 +230,7 @@ const KEY = 'azooz-quran-v1';
 function defaults() {
   return { name:'عزوز', pin:'1234', pts:0, ay:{}, done:{}, sound:true, streak:0, last:'',
     every:30, gd:0, openAll:false, thr:60, voice:true, cheer:{}, cheerK:{}, rec:'husary', giftClip:-1, stageClip:-1, retryClip:-1, clipOff:{}, clipInit:0, shop:[{id:1,e:'🎮',n:'لعبة صغيرة',c:30,st:0},{id:2,e:'🧩',n:'لعبة تركيب',c:60,st:0},{id:3,e:'🚗',n:'سيارات',c:90,st:0},{id:4,e:'🎁',n:'لعبة كبيرة',c:150,st:0}], shopNext:5, lant:[], compStage:0, avId:0,
-    daily:{date:'', once:{}}, log:[], hist:{}, hard:{}, rv:{date:'', ids:[], got:{}}, revAt:{}, bkAt:0, nqc:0, spinDay:'', iosTip:0 };
+    daily:{date:'', once:{}}, log:[], hist:{}, hard:{}, rv:{date:'', ids:[], got:{}}, revAt:{}, bkAt:0, nqc:0, spinDay:'', iosTip:0, speed:{}, pzn:0, rvc:{}, stSeen:{}, moda:{n:'مودة', h:{}}, famGoal:40, famPrize:'🍦 خروجة آيس كريم' };
 }
 let S = (function () {
   try { const s = localStorage.getItem(KEY); if (s) return Object.assign(defaults(), JSON.parse(s)); } catch (e) {}
@@ -468,7 +470,7 @@ function homeView() {
   <div class="hero"><img class="heroav" src="img/azooz.png" alt="" onerror="this.remove()"><div class="hi">أهلًا يا بطل</div><div class="name">${esc(S.name)}</div>
   <div class="bigpts"><b id="bigp">${nf(S.pts)}</b><span>نقطة ⭐</span></div>
   <div><span class="lvl">${level()}</span><span class="lvl">🏅 ${nf(doneN)} من ${nf(ORDER.length)} سورة</span>${S.streak > 1 ? `<span class="lvl">🔥 ${nf(S.streak)} أيام</span>` : ''}</div>${goal}</div>
-  ${banner}<div class="qrow"><button class="btn" data-act="toshop">🛍️ المتجر</button><button class="btn ghost" data-act="toalbum">📒 الألبوم</button></div>${installHtml()}${revHtml()}${spinHtml()}${compHtml()}${lantHtml()}${curCard}
+  ${banner}<div class="qrow"><button class="btn" data-act="toshop">🛍️ المتجر</button><button class="btn ghost" data-act="toalbum">📒 الألبوم</button></div><div class="qrow"><button class="btn" style="background:var(--sky);box-shadow:0 5px 0 #1f7cae" data-act="tohub">🎲 العب وتعلّم</button></div>${installHtml()}${revHtml()}${spinHtml()}${compHtml()}${lantHtml()}${curCard}
   <div class="sec">خريطة الرحلة 🗺️ (من تحت لفوق)</div>${mapHtml()}`;
 }
 function surahView() {
@@ -807,7 +809,8 @@ function render() {
   if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; }
   const a = $('#app');
   stopRec();
-  a.innerHTML = V.v === 'home' ? homeView() : V.v === 'surah' ? surahView() : V.v === 'ayah' ? ayahView() : V.v === 'recite' ? reciteView() : V.v === 'echo' ? echoView() : V.v === 'shop' ? shopView() : V.v === 'album' ? albumView() : parentView();
+  if (V.v !== 'sleep') stopSleep();
+  a.innerHTML = VIEWS[V.v] ? VIEWS[V.v]() : V.v === 'home' ? homeView() : V.v === 'surah' ? surahView() : V.v === 'ayah' ? ayahView() : V.v === 'recite' ? reciteView() : V.v === 'echo' ? echoView() : V.v === 'shop' ? shopView() : V.v === 'album' ? albumView() : parentView();
   if ((V.v === 'ayah' && V.tab === 0) || V.v === 'recite') micUI();
   if (V.v === 'echo') echoUI();
   if (V.v === 'surah') mountPlayer();
@@ -909,7 +912,7 @@ function revHtml() {
   return `<div class="card" style="border:3px solid var(--sky)"><h3 style="margin:0 0 4px">🔄 مراجعة اليوم</h3><p class="small" style="margin:0 0 8px">رجّع سور حفظتها قبل كده عشان ما تتنساش!</p>${ids.map(id => S.rv.got[id] ? `<div class="row2"><span style="flex:1">✅ ${esc(BY[id].name)}</span></div>` : `<div class="row2"><span style="flex:1;font-weight:700">${esc(BY[id].name)}</span><button class="btn sm" data-act="revgo" data-id="${id}">🎧 ردّد</button><button class="btn ghost sm" data-act="revmem" data-id="${id}">👨 بابا</button></div>`).join('')}</div>`;
 }
 function markRev(sid) {
-  if (!S.done[sid]) return; S.revAt[sid] = today(); hd().r++;
+  if (!S.done[sid]) return; S.revAt[sid] = today(); hd().r++; S.rvc[sid] = (S.rvc[sid] || 0) + 1;
   if (S.rv.date === today() && S.rv.ids.includes(sid) && !S.rv.got[sid]) {
     S.rv.got[sid] = 1; addPts(1, 'مراجعة ' + BY[sid].name, {once: 'rev:' + sid});
     if (S.rv.ids.every(i => S.rv.got[i]) && addPts(1, 'خلّصت مراجعة اليوم', {once: 'revall', noCheer: true})) setTimeout(() => { if (S.voice) playClip(12); }, 1200);
@@ -968,6 +971,102 @@ function spinHtml() {
 }
 try { if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 
+
+/* ---------- v11: hub, speed, puzzle, zoo, stories, family league, sleep ---------- */
+const STORIES = {
+  114: [['🤲', 'نقول: أعوذ برب الناس، يعني بنحتمي بربنا'], ['👑', 'ربنا هو مَلِك الناس وإله الناس'], ['😈', 'ونطلب منه يحمينا من وسوسة الشيطان'], ['💚', 'ربنا بيحمينا دايمًا لما نقولها']],
+  113: [['🌅', 'ربنا هو رب الفجر اللي بيطلع كل صباح'], ['🛡️', 'بنطلب منه يحمينا من أي شر'], ['🌙', 'ومن الشر لما الليل يضلّم'], ['💚', 'ونطمّن لأن ربنا معانا']],
+  112: [['☝️', 'الله واحد، مفيش غيره'], ['🤲', 'الله الصمد: كلنا بنحتاجه وهو مش محتاج حد'], ['🌟', 'ماوِلدش حد، وماحدش ولده'], ['💛', 'ومفيش حد زيّه خالص']],
+  110: [['🏆', 'لما جه نصر ربنا وفتح مكة'], ['👨‍👩‍👧‍👦', 'الناس دخلت في دين الله جماعات'], ['📿', 'فنقول سبحان الله ونستغفره'], ['💚', 'ربنا توّاب، بيسامحنا دايمًا']],
+  108: [['🌊', 'ربنا أعطى النبي ﷺ الكوثر، يعني خير كتير'], ['🕌', 'فنصلّي لربنا ونشكره'], ['🐑', 'ونتصدّق ونساعد الناس'], ['💛', 'ومين بيكره النبي ﷺ هو اللي هيتقطع خيره']],
+  105: [['🐘', 'جيش كبير جه بالفيلة عشان يهدم الكعبة'], ['🐦', 'ربنا بعت طيور صغيرة اسمها أبابيل'], ['🪨', 'الطيور رمت عليهم حجارة صغيرة'], ['🕋', 'الكعبة اتحمت والجيش اتهزم']],
+  103: [['⏳', 'الوقت غالي قوي، بيعدّي بسرعة'], ['😊', 'الإنسان ممكن يخسر لو ضيّع وقته'], ['💚', 'إلا اللي آمن وعمل الخير'], ['🤝', 'وقال لصاحبه الحق وصبّره']],
+  107: [['🤝', 'ربنا بيحب اللي بيساعد الناس'], ['🧒', 'ومش بيحب اللي بيزعل اليتيم'], ['🍞', 'ولا اللي ما بيطعمش المسكين'], ['💛', 'فنكون كرماء ونحب نساعد']]
+};
+function knownVs() { const out = []; ORDER.forEach(sid => BY[sid].verses.forEach(v => { if (S.done[sid] || stOf(sid, v.id) === 2) out.push({sid, v}); })); if (!out.length) { const sid = ORDER[0]; BY[sid].verses.forEach(v => out.push({sid, v})); } return out; }
+function hubView() {
+  const items = [['speed', '⚡', 'تحدّي السرعة', 'قولها بأسرع وقت'], ['pz', '🧩', 'أحجية الآية', 'رتّب الكلمات واكشف الصورة'], ['zoo', '🐑', 'ركن الحيوانات', 'حيواناتك مستنياك'], ['story', '📖', 'قصة السورة', 'افهم اللي بتحفظه'], ['fam', '🏆', 'دوري العائلة', 'عزوز ومودة سوا'], ['sleep', '🌙', 'وضع النوم', 'سور بصوت الشيخ']];
+  return topbar('العب وتعلّم 🎲', 'home') + `<div class="shopg">${items.map(([v, e, n, d]) => `<button class="si ok" style="border:0;font-family:inherit" data-act="hubgo" data-v="${v}"><div class="e">${e}</div><div class="nm">${n}</div><div class="small">${d}</div></button>`).join('')}</div>`;
+}
+/* 1. speed */
+function newSpeed() { const k = knownVs(), sh = k.filter(x => words(x.v.text).length <= 9), p = (sh.length ? sh : k)[Math.floor(Math.random() * (sh.length ? sh : k).length)]; V.sp = {sid: p.sid, v: p.v, state: 'idle', msg: ''}; }
+function speedView() {
+  if (!V.sp) newSpeed(); const P = V.sp, best = S.speed[P.sid + ':' + P.v.id];
+  return topbar('تحدّي السرعة ⚡', 'hub') + `<div class="card" style="text-align:center"><div class="small">${esc(BY[P.sid].name)} · آية ${nf(P.v.id)}</div><div class="quran ay">${esc(P.v.text)}</div>${best ? `<p class="small" style="margin:6px 0 0">أسرع وقت لك: <b>${nf(best)}</b> ثانية 🏅</p>` : ''}</div>
+  ${P.state === 'idle' ? '<button class="btn gold block" data-act="spgo">🎤 ابدأ! قولها بسرعة</button>' : P.state === 'listen' ? '<div class="banner">🎤 قول الآية دلوقتي!</div>' : `<div class="banner">${P.msg}</div><button class="btn block" style="margin-top:8px" data-act="spgo">🔁 مرة كمان</button><button class="btn ghost block" style="margin-top:8px" data-act="spnew">آية تانية ➡️</button>`}`;
+}
+async function speedGo() {
+  const P = V.sp; P.state = 'listen'; render(); const t0 = performance.now(), sc = await listenOnce(P.v.text, 12000);
+  if (V.v !== 'speed' || V.sp !== P) return;
+  const pass = Math.max(.4, S.thr / 100 - .1), key = P.sid + ':' + P.v.id;
+  if (sc === null) P.msg = 'المايك مش شغّال، اسمح له من المتصفح';
+  else if (sc >= pass) {
+    const t = Math.round((performance.now() - t0) / 100) / 10, b = S.speed[key];
+    if (!b || t < b - .05) { S.speed[key] = t; P.msg = `⭐ رقم قياسي جديد! ${nf(t)} ثانية`; addPts(1, 'تحدّي السرعة', {once: 'spd:' + key, noCheer: true}); } else P.msg = `ما شاء الله! ${nf(t)} ثانية`;
+    save(); cheer();
+  } else P.msg = 'قربت! جرّب تاني يا بطل 💛';
+  P.state = 'res'; render();
+}
+/* 2. puzzle */
+function newPz() { const k = knownVs().filter(x => words(x.v.text).length >= 2), p = k[Math.floor(Math.random() * k.length)] || knownVs()[0], w = words(p.v.text); V.pz = {sid: p.sid, v: p.v, w, idx: 0, pool: shuffle(w.map((_, i) => i)), used: {}, e: STK[Math.floor(Math.random() * STK.length)], cells: w.length <= 3 ? 3 : 6}; }
+function pzView() {
+  if (!V.pz) newPz(); const P = V.pz, n = P.w.length, rev = Math.ceil(P.idx * P.cells / n), done = P.idx >= n;
+  return topbar('أحجية الآية 🧩', 'hub') + `<p style="text-align:center;margin:0 0 8px">اضغط الكلمات بالترتيب (من اليمين) واكشف الصورة!</p>
+  <div style="position:relative;width:210px;height:210px;margin:0 auto 10px;font-size:140px;line-height:210px;text-align:center;border-radius:22px;background:#fff;box-shadow:0 5px 0 var(--line)">${P.e}<div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(${P.cells / 3},1fr);gap:3px;padding:3px">${Array.from({length: P.cells}, (_, i) => `<div style="border-radius:14px;background:${i < rev ? 'transparent' : 'linear-gradient(135deg,#9fd7ee,#2f9fd6)'};font-size:30px;line-height:1;display:flex;align-items:center;justify-content:center;color:#fff">${i < rev ? '' : '❔'}</div>`).join('')}</div></div>
+  <div class="slots">${P.w.slice(0, P.idx).map(x => `<span class="wchip">${esc(x)}</span>`).join('')}</div>
+  <div class="chips">${P.pool.map(wi => P.used[wi] ? '' : `<button class="wchip" data-act="pzpick" data-i="${wi}">${esc(P.w[wi])}</button>`).join('')}</div>
+  ${done ? '<button class="btn block" style="margin-top:10px" data-act="pznew">أحجية جديدة 🔁</button>' : ''}`;
+}
+/* 3. zoo */
+function zooView() {
+  const ids = ORDER.filter(i => S.done[i]);
+  if (!ids.length) return topbar('ركن الحيوانات 🐑', 'hub') + '<div class="card" style="text-align:center">احفظ أول سورة وهيجيلك أول حيوان 🐑</div>';
+  const sel = V.zoo;
+  return topbar('ركن الحيوانات 🐑', 'hub') + `<div class="zoopen">${ids.map((id, k) => { const c = S.rvc[id] || 0, sc = 1 + Math.min(.7, c * .1); return `<button class="zoo" style="font-size:${Math.round(54 * sc)}px;animation-delay:-${(k * .5) % 2.4}s;${sel === id ? 'filter:drop-shadow(0 0 8px #f2b632)' : ''}" data-act="zooa" data-id="${id}">${STK[ORDER.indexOf(id)]}</button>`; }).join('')}</div>
+  ${sel ? `<div class="card" style="text-align:center"><div style="font-size:48px">${STK[ORDER.indexOf(sel)]}</div><p style="margin:4px 0">أنا مستنّيك! يلا نراجع سورة <b>${esc(BY[sel].name)}</b> 💚</p><p class="small" style="margin:0 0 8px">راجعناها ${nf(S.rvc[sel] || 0)} مرة — كل ما راجعت أكتر أكبر!</p><button class="btn gold block" data-act="zoogo" data-id="${sel}">🎧 يلا نراجع</button></div>` : '<p class="small" style="text-align:center">اضغط على حيوان 👆</p>'}`;
+}
+/* 4. stories */
+function storyView() {
+  const P = V.st;
+  if (!P) return topbar('قصة السورة 📖', 'hub') + `<p style="text-align:center;margin:0 0 8px">افهم معنى السورة بالصور 🌈</p>${Object.keys(STORIES).map(Number).sort((a, b) => b - a).map(id => `<button class="sc" data-act="stopen" data-id="${id}"><div class="p">${S.stSeen[id] ? '✅ شُفتها' : 'جديدة ✨'}</div><div class="n">${STORIES[id][0][0]} ${esc(BY[id].name)}</div></button>`).join('')}`;
+  const sc = STORIES[P.id], cur = sc[P.i], last = P.i === sc.length - 1;
+  return topbar(BY[P.id].name, 'stclose') + `<div class="card" style="text-align:center;padding:26px 14px"><div class="zoo" style="font-size:96px;display:inline-block">${cur[0]}</div><p style="font-size:22px;line-height:1.8;margin:10px 0 0;font-weight:600">${esc(cur[1])}</p></div>
+  <div class="cnt">${sc.map((_, i) => `<span>${i <= P.i ? '⭐' : '⚪'}</span>`).join('')}</div>
+  <div class="row2">${P.i > 0 ? '<button class="btn ghost block" data-act="stprev">➜ السابق</button>' : ''}<button class="btn gold block" data-act="stnext">${last ? 'خلّصت القصة ✅' : 'التالي ⬅'}</button></div>`;
+}
+/* 5. family league */
+function modaWeek() { let s = 0; for (let i = 0; i < 7; i++) { const d = new Date(); d.setDate(d.getDate() - i); s += S.moda.h[d.toLocaleDateString('en-CA')] || 0; } return s; }
+function famView() {
+  const a = weekTot().t.p, m = modaWeek(), g = S.famGoal, tot = a + m, bar = (v, c) => `<div class="bar" style="background:#f1ead2;height:16px"><i style="width:${Math.min(100, v / g * 100)}%;background:${c}"></i></div>`;
+  return topbar('دوري العائلة 🏆', 'hub') + `<div class="card" style="text-align:center"><div style="font-size:46px">${tot >= g ? '🎉' : '🏆'}</div><h3 style="margin:4px 0">الجائزة: ${esc(S.famPrize)}</h3>${bar(tot, 'var(--gold)')}<p style="margin:8px 0 0">${nf(tot)} من ${nf(g)} نقطة معًا هذا الأسبوع</p>${tot >= g ? '<div class="banner">كسبتوا الجائزة! 🎁 روحوا لبابا</div>' : ''}</div>
+  <div class="card"><div class="row2"><span style="flex:1">🧒 ${esc(S.name)}</span><b>${nf(a)}</b></div>${bar(a, 'var(--g)')}<div class="row2" style="margin-top:10px"><span style="flex:1">👧 ${esc(S.moda.n)}</span><b>${nf(m)}</b></div>${bar(m, 'var(--sky)')}</div>
+  ${V.famEdit ? `<div class="card"><div class="row2"><input type="text" id="fmn" value="${esc(S.moda.n)}" style="flex:1"><input type="number" id="fmg" value="${S.famGoal}" style="width:78px" inputmode="numeric"></div><input type="text" id="fmp" value="${esc(S.famPrize)}" style="width:100%;margin:6px 0"><div class="row2">${[-1, 1, 5].map(n => `<button class="btn ${n < 0 ? 'coral' : 'gold'} sm block" data-act="modapts" data-n="${n}">${n > 0 ? '+' : ''}${n} لـ${esc(S.moda.n)}</button>`).join('')}</div><button class="btn block" style="margin-top:8px" data-act="famsave">حفظ ✔</button></div>` : '<button class="btn ghost sm block" data-act="famedit">✏️ بابا (نقاط وهدف وجائزة)</button>'}`;
+}
+/* 6. sleep */
+let sleepAu = null, sleepRun = false;
+function stopSleep() { sleepRun = false; try { if (sleepAu) sleepAu.pause(); } catch (e) {} sleepAu = null; }
+function sleepView() {
+  const P = V.sl || (V.sl = {state: 'idle', mins: 20});
+  if (P.state === 'run') return `<div class="slp"><div class="moon">🌙</div><div class="twk">✨ ⭐ ✨ ⭐ ✨</div><p style="margin:0">${esc(P.now || '')}</p><p class="small" style="color:#b9c3ee;margin:0">يتوقف تلقائيًا بعد ${nf(P.left || P.mins)} دقيقة تقريبًا</p><button class="btn ghost" data-act="slstop">⏹ إيقاف</button></div>`;
+  if (P.state === 'end') return `<div class="slp"><div class="moon">🌙</div><h2 style="color:#fff">تصبح على خير يا ${esc(S.name)} 💤</h2><button class="btn ghost" data-act="hubgo" data-v="hub">رجوع</button></div>`;
+  return topbar('وضع النوم 🌙', 'hub') + `<div class="card" style="text-align:center"><p style="margin:0 0 8px">هيسمع السور اللي حفظها بصوت الشيخ، وبعدين يقفل لوحده</p><div class="row2">${[10, 20, 30].map(m => `<button class="btn ${P.mins === m ? '' : 'ghost'} block sm" data-act="slmin" data-m="${m}">${nf(m)} دقيقة</button>`).join('')}</div><button class="btn gold block" style="margin-top:10px" data-act="slgo">🌙 يلا ننام</button><p class="small">يحتاج إنترنت · ينفع تقفل الشاشة بعد ما يبدأ</p></div>`;
+}
+async function sleepLoop() {
+  const P = V.sl, ids = ORDER.filter(i => S.done[i]), L = ids.length ? ids : ORDER.slice(0, 3); let k = 0, fails = 0;
+  while (sleepRun && Date.now() < P.endAt && fails < 3) {
+    const sid = L[k % L.length]; k++;
+    for (const v of BY[sid].verses) {
+      if (!sleepRun || Date.now() >= P.endAt || fails >= 3) break;
+      P.now = BY[sid].name; P.left = Math.max(1, Math.ceil((P.endAt - Date.now()) / 60000)); if (V.v === 'sleep') render();
+      const ok = await new Promise(res => { const a = new Audio(ayahUrl(sid, v.id)); sleepAu = a; a.volume = Math.max(.25, Math.min(1, (P.endAt - Date.now()) / 180000)); a.onended = () => res(true); a.onerror = () => res(false); a.play().catch(() => res(false)); });
+      fails = ok ? 0 : fails + 1; await sleep(900);
+    }
+    await sleep(2500);
+  }
+  if (V.v === 'sleep' && V.sl === P) { stopSleep(); P.state = 'end'; render(); }
+}
+const VIEWS = {hub: hubView, speed: speedView, pz: pzView, zoo: zooView, story: storyView, fam: famView, sleep: sleepView};
+
 /* ---------- events ---------- */
 document.addEventListener('click', async e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
@@ -1002,6 +1101,25 @@ document.addEventListener('click', async e => {
     case 'iostip': S.iosTip = 1; save(); render(); break;
     case 'repshare': { const t = reportText(); try { if (navigator.share) await navigator.share({text: t}); else { await navigator.clipboard.writeText(t); toast('تم نسخ التقرير ✔'); } } catch (er) { try { await navigator.clipboard.writeText(t); toast('تم نسخ التقرير ✔'); } catch (e2) {} } break; }
     case 'bkfile': { const blob = new Blob([JSON.stringify(S)], {type: 'application/json'}), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'azooz-backup-' + today() + '.json'; document.body.appendChild(a); a.click(); a.remove(); S.bkAt = Date.now(); save(); toast('تم تنزيل النسخة ✔'); render(); break; }
+    case 'tohub': V.v = 'hub'; render(); break;
+    case 'hub': V.v = 'hub'; V.sl = null; render(); break;
+    case 'hubgo': V.v = d.v; V.sp = null; V.pz = null; V.zoo = null; V.st = null; V.sl = null; V.famEdit = false; render(); break;
+    case 'spgo': speedGo(); break;
+    case 'spnew': newSpeed(); render(); break;
+    case 'pzpick': { const P = V.pz, wi = +d.i; if (!P || P.used[wi] || P.idx >= P.w.length) break; if (P.w[wi] === P.w[P.idx]) { P.used[wi] = 1; P.idx++; beep(OK); if (P.idx >= P.w.length) { S.pzn = (S.pzn || 0) + 1; save(); if (S.pzn % 3 === 0) addPts(1, 'أحجيات', {noCheer: true}); render(); celebrate(P.e, 'أحسنت يا ' + S.name + '!', 'الصورة اكتملت!'); cheer(); break; } } else toast('مش دي يا بطل، جرّب تاني 💛'); render(); break; }
+    case 'pznew': newPz(); render(); break;
+    case 'zooa': V.zoo = +d.id; render(); break;
+    case 'zoogo': V.sid = +d.id; V.v = 'echo'; V.echo = null; render(); echoRun(V.sid); break;
+    case 'stopen': V.st = {id: +d.id, i: 0}; render(); break;
+    case 'stclose': V.st = null; render(); break;
+    case 'stprev': if (V.st && V.st.i > 0) { V.st.i--; render(); } break;
+    case 'stnext': { const P = V.st; if (!P) break; if (P.i < STORIES[P.id].length - 1) { P.i++; render(); } else { S.stSeen[P.id] = 1; save(); addPts(1, 'قصة ' + BY[P.id].name, {once: 'story:' + P.id}); V.st = null; render(); } break; }
+    case 'famedit': if (await askPin('بابا: تعديل دوري العائلة')) { V.famEdit = true; render(); } break;
+    case 'modapts': { const t = today(); S.moda.h[t] = Math.max(0, (S.moda.h[t] || 0) + (+d.n)); save(); toast((+d.n > 0 ? '+' : '') + d.n + ' لـ' + S.moda.n); render(); break; }
+    case 'famsave': S.moda.n = ($('#fmn').value || '').trim() || 'مودة'; S.famGoal = Math.max(5, Math.floor(+$('#fmg').value) || 40); S.famPrize = ($('#fmp').value || '').trim() || '🍦 خروجة آيس كريم'; V.famEdit = false; save(); toast('تم الحفظ ✔'); render(); break;
+    case 'slmin': V.sl.mins = +d.m; render(); break;
+    case 'slgo': { const P = V.sl; P.state = 'run'; P.endAt = Date.now() + P.mins * 60000; P.left = P.mins; sleepRun = true; try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); } catch (er) {} render(); sleepLoop(); break; }
+    case 'slstop': stopSleep(); V.v = 'hub'; V.sl = null; render(); break;
     case 'shopadd': collectShop(); S.shop.push({id: S.shopNext++, e: '🎁', n: 'لعبة جديدة', c: Math.max(30, ...S.shop.map(x => x.c)) + 30, st: 0}); save(); render(); break;
     case 'shopdel': collectShop(); S.shop = S.shop.filter(x => x.id !== +d.id); save(); render(); break;
     case 'shopsave': collectShop(); save(); V.shopEdit = false; toast('تم حفظ المتجر ✔'); render(); break;
