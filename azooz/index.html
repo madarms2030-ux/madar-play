@@ -1110,7 +1110,7 @@ document.addEventListener('click', async e => {
     case 'home': V.v = 'home'; V.confirmReset = false; render(); break;
     case 'surah': {
       const id = +(d.id || V.sid), cur = ORDER.find(i => !S.done[i]);
-      if (d.id && !S.done[id] && id !== cur && !S.openAll) { toast('🔒 أكمل المرحلة السابقة أولًا'); beep(BAD); break; }
+      if (d.id && !S.done[id] && id !== cur && !S.openAll) { if (!(await askPin('🔒 بابا: اكتب الرقم السري لفتح هذه السورة'))) break; }
       V.v = 'surah'; V.sid = id; render(); break; }
     case 'surahmem': if (await askPin('بابا: هل سمّع عزوز السورة كاملة من حفظه؟')) { completeSurah(V.sid, true); render(); } break;
     case 'ayah': openAyah(+d.a); break;
