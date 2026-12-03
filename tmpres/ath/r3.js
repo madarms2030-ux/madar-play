@@ -6,6 +6,11 @@ const R={'2':['عبدالرحمن سليمان فهد الحسينان','سيف 
 '4a':['سعود مشعل غرمالله الغامدي','بتال محمد الدسيماني','الوليد علي أحمد الزهراني','صالح عبدالعزيز السليمان','تركي أحمد عساف الفدعاني','تميم أحمد بدوي الكثيري','سعود سلطان عبدالله السلامة','حمزة محمد محمود محمود','ابراهيم منصور ابراهيم حبادي','زياد عبدالله لفاي العتيبي','الغيث غيدالرحمن فهد مطر','بدر علي مروي علي حمد','عبدالعزيز العطني']};
 const CN={'2':'الصف الثاني','3a':'الصف الثالث أ','3b':'الصف الثالث ب','4a':'الصف الرابع أ'};const CG={'2':'2','3a':'3','3b':'3','4a':'4'};
 const norm=s=>String(s||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
+const NM={'jawad ghreer':'جواد احمد هشام غرير','saud al-ghamdi':'سعود مشعل غرمالله الغامدي','abdullah al faheed':'عبدالله منصور عبدالله آل فهيد','saleh al-sulaiman':'صالح عبدالعزيز السليمان','ibrahim habadi':'ابراهيم منصور ابراهيم حبادي','aws al-khulaidi':'أوس ربيع الخويلدي','ali albluwi':'علي سامي علي البلوي','saif alabdali':'سيف غسان عبدالمجيد العبدلي','zyad alotaibi':'زياد عبدالله لفاي العتيبي','abdullah al-mutairi':'عبدالله حمد المطيري','alwaleed alzahrani':'الوليد علي أحمد الزهراني','abdellrehman aljizani':'عبدالرحمن مسعود حسين الجيزاني','battal al-dusaimani':'بتال محمد الدسيماني','fahad alfaleh':'فهد احمد عبدالله الفالح','sultan al-harthi':'سلطان متعب الحارثي','abdullah alturki':'عبدالله عبدالرحمن عبدالله التركي','mohammed alkhurayif':'محمد خالد محمد الخريف','saud altamran':'سعود عبدالعزيز سعود التمران','ناصر الهديان':'ناصر محسن هديان العتيبي','سند صرة':'سند محمد أبو صرة','الغيث العنزي':'الغيث غيدالرحمن فهد مطر'};
+const full=n=>NM[String(n||'').toLowerCase().trim()]||NM[String(n||'').trim()]||n;
+const toks=n=>norm(n).replace(/\b(ال|آل|ابو|أبو)\s/g,'').split(' ').filter(Boolean);
+function same(a,b){a=norm(full(a));b=norm(b);if(a===b)return true;const A_=a.split(' '),B_=b.split(' ');if(A_[0]!==B_[0])return false;const la=A_[A_.length-1],lb=B_[B_.length-1];return A_.length>1&&(la===lb||b.includes(la)||a.includes(lb))}
+function inMsg(m,name){const B_=norm(name).split(' ');const f=B_[0],l=B_[B_.length-1];const txt=norm((m.t||'')+' '+(m.b||'').slice(0,160));if(txt.includes(f)&&txt.includes(l))return true;return (m.to||[]).some(t=>same(t,name))}
 const START=new Date(2026,8,20);const wk=s=>{const[a,b,c]=String(s).slice(0,10).split('-').map(Number);return Math.floor((new Date(a,b-1,c)-START)/(7*864e5))+1};
 const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const ds=s=>{if(!s)return '—';const[a,b,c]=s.slice(0,10).split('-').map(Number);return `${A(c)} ${MN[b-1]}`};
@@ -21,8 +26,8 @@ const hw=SUB.map(h=>({g:h.g,kind:h.kind,pub:(h.dates||[])[0]||'',due:(h.dates||[
 hw.forEach(h=>{if(!h.title)h.title=h.kind==='exams'?'اختبار (لم يحلّه أحد بعد)':'واجب (لم يحلّه أحد بعد)'});return {hw,MSG,ROOM}}
 function student(cls,name){const D=data();const g=CG[cls];const nn=norm(name);const fn=name.split(' ')[0];
 const H=D.hw.filter(h=>h.g===g).sort((a,b)=>a.pub.localeCompare(b.pub)).map(h=>{const r=h.rows.find(r=>norm(r[0])===nn);return {...h,w:wk(h.pub),r}});
-const M=D.MSG.filter(m=>(m.to||[]).some(t=>norm(t)===nn)||(m.toP||[]).some(t=>norm(t)===nn)).sort((a,b)=>a.d.localeCompare(b.d));
-const P=[];D.ROOM.forEach(rm=>(rm.c||[]).forEach(c=>{if(norm(c.n)===nn)P.push({...c,room:rm.t})}));P.sort((a,b)=>(a.d||'').localeCompare(b.d||''));
+const M=D.MSG.filter(m=>inMsg(m,name)).sort((a,b)=>a.d.localeCompare(b.d));
+const P=[];D.ROOM.forEach(rm=>(rm.c||[]).forEach(c=>{if(same(c.n,name))P.push({...c,room:rm.t})}));P.sort((a,b)=>(a.d||'').localeCompare(b.d||''));
 const solved=H.filter(h=>h.r),avg=solved.length?Math.round(solved.reduce((s,h)=>s+parseFloat(h.r[2]),0)/solved.length):0;
 const weeks=[...new Set(H.map(h=>h.w).concat(M.map(m=>wk(m.d))).concat(P.map(p=>wk(p.d||''))))].filter(w=>w>0).sort((a,b)=>a-b);
 const bl=[hdr('التقرير الفردي التراكمي — الرياضيات',esc(name)),meta([['الفصل',CN[cls]],['الفترة','من ٢٠ سبتمبر ٢٠٢٦'],['الواجبات المحلولة',`${A(solved.length)} من ${A(H.length)}`],['متوسط الدرجة',solved.length?A(avg)+'٪':'—']])];
@@ -30,19 +35,19 @@ bl.push(blk(`<div class="meta"><div><b>رسائل وصلته</b><span>${A(M.leng
 bl.push(h2('تطور المستوى أسبوعًا بأسبوع'));bl.push(...table(['الأسبوع','الفترة','واجبات مطلوبة','محلولة','متوسط الدرجة','مشاركات النقاش','رسائل'],weeks.map(w=>{const a=H.filter(h=>h.w===w),s=a.filter(h=>h.r);return [A(w),wrng(w),A(a.length),A(s.length),s.length?A(Math.round(s.reduce((x,h)=>x+parseFloat(h.r[2]),0)/s.length))+'٪':'—',A(P.filter(p=>wk(p.d||'')===w).length),A(M.filter(m=>wk(m.d)===w).length)]}),12));
 bl.push(h2('الواجبات والاختبارات'));bl.push(...table(['التاريخ','العنوان','الدرجة','النسبة','وقت الحل'],H.map(h=>[ds(h.pub),esc(h.title.replace(/^واجب: /,'')),h.r?A(h.r[1]):'لم يحل',h.r?A(h.r[2]):'—',h.r&&h.r[4]?A(h.r[4].slice(5,16).replace('-','/')):'—']),10));
 bl.push(h2('الرسائل المرسلة للطالب ولولي أمره'));if(!M.length)bl.push(blk('<div class="ch"><p>لا توجد رسائل مسجّلة.</p></div>'));
-M.forEach(m=>bl.push(blk(`<div class="ch"><p><b>${esc(m.t)}</b> — ${A(m.d.slice(0,16).replace('T',' '))} · إلى: ${(m.toP||[]).some(t=>norm(t)===nn)?'ولي الأمر':'الطالب'} · ${m.read?(m.read[nn]?'<b style="color:#046067">مقروءة</b>':'غير مقروءة'):'—'}${m.reply?' · ردّ':''}</p><p>${esc(m.b||'')}</p>${m.reply?`<p style="color:#F1693D">الرد: ${esc(m.reply)}</p>`:''}</div>`)));
+M.forEach(m=>bl.push(blk(`<div class="ch"><p><b>${esc(m.t)}</b> — ${A(m.d.slice(0,16).replace('T',' '))} · إلى: ${(m.toP||[]).length?'ولي الأمر':'الطالب'} · ${m.read?(Object.values(m.read).some(v=>v&&/read|open/i.test(v))||m.read[nn]?'<b style="color:#046067">مقروءة</b>':'غير مقروءة'):'—'}${m.reply?' · ردّ':''}</p><p>${esc(m.b||'')}</p>${m.reply?`<p style="color:#F1693D">الرد: ${esc(m.reply)}</p>`:''}</div>`)));
 bl.push(h2('المشاركات في غرف النقاش'));if(!P.length)bl.push(blk('<div class="ch"><p>لا توجد مشاركات مسجّلة.</p></div>'));
 P.forEach(p=>bl.push(blk(`<div class="ch"><p><b>${esc(p.room)}</b> — ${A((p.d||'').slice(0,10))}</p><p>${esc(p.x)}</p></div>`)));
 bl.push(blk(`<div class="sig"><div>معلم المادة<b>أ. محمود بيومي</b></div><div>المشرف الأكاديمي<b>د. وائل حجازي</b></div><div>مدير المدرسة<b>أ. فوزان الفوزان</b></div></div>`));
 return ATH.render(bl,true)}
 function weekly(cls,w){const D=data();const g=CG[cls];const roster=R[cls].map(norm);const n=roster.length;
 const H=D.hw.filter(h=>h.g===g&&wk(h.pub)===w).sort((a,b)=>a.pub.localeCompare(b.pub));
-const M=D.MSG.filter(m=>wk(m.d)===w&&((m.to||[]).concat(m.toP||[])).some(t=>roster.includes(norm(t))));
+const M=D.MSG.filter(m=>wk(m.d)===w&&R[cls].some(nm=>inMsg(m,nm)));
 const RM=D.ROOM.filter(r=>wk(r.d||'')===w&&(r.cls||[]).includes(cls));
 const bl=[hdr('تقرير أعمال كلاسيرا الأسبوعي — الرياضيات',`${CN[cls]} · الأسبوع ${A(w)}`),meta([['الفترة',wrng(w)],['عدد الطلاب',A(n)],['واجبات واختبارات',A(H.length)],['رسائل المتابعة',A(M.length)]])];
 bl.push(h2('الواجبات والاختبارات المنشورة'));if(!H.length)bl.push(blk('<div class="ch"><p>لا توجد واجبات منشورة هذا الأسبوع.</p></div>'));
 bl.push(...table(['العنوان','النشر','آخر موعد','حلّه','متوسط الدرجة'],H.map(h=>{const s=h.rows.filter(r=>roster.includes(norm(r[0])));return [esc(h.title.replace(/^واجب: /,'')),ds(h.pub),ds(h.due),`${A(s.length)} من ${A(n)}`,s.length?A(Math.round(s.reduce((x,r)=>x+parseFloat(r[2]),0)/s.length))+'٪':'—']}),10));
-bl.push(h2('متابعة كل طالب'));bl.push(...table(['الطالب','الواجبات المحلولة','متوسط الدرجة','رسائل له ولولي أمره','مشاركات النقاش'],R[cls].map(nm=>{const k=norm(nm);const s=H.map(h=>h.rows.find(r=>norm(r[0])===k)).filter(Boolean);const pc=RM.reduce((x,r)=>x+(r.c||[]).filter(c=>norm(c.n)===k).length,0);return [esc(nm),`${A(s.length)} من ${A(H.length)}`,s.length?A(Math.round(s.reduce((x,r)=>x+parseFloat(r[2]),0)/s.length))+'٪':'—',A(M.filter(m=>((m.to||[]).concat(m.toP||[])).some(t=>norm(t)===k)).length),A(pc)]}),13));
+bl.push(h2('متابعة كل طالب'));bl.push(...table(['الطالب','الواجبات المحلولة','متوسط الدرجة','رسائل له ولولي أمره','مشاركات النقاش'],R[cls].map(nm=>{const k=norm(nm);const s=H.map(h=>h.rows.find(r=>norm(r[0])===k)).filter(Boolean);const pc=RM.reduce((x,r)=>x+(r.c||[]).filter(c=>same(c.n,nm)).length,0);return [esc(nm),`${A(s.length)} من ${A(H.length)}`,s.length?A(Math.round(s.reduce((x,r)=>x+parseFloat(r[2]),0)/s.length))+'٪':'—',A(M.filter(m=>inMsg(m,nm)).length),A(pc)]}),13));
 bl.push(h2('غرف النقاش'));if(!RM.length)bl.push(blk('<div class="ch"><p>لا توجد غرف نقاش مسجّلة لهذا الأسبوع.</p></div>'));
 RM.forEach(r=>bl.push(blk(`<div class="ch"><p><b>${esc(r.t)}</b> — ${A(r.d.slice(0,10))} · ${A((r.topics||0))} موضوع · ${A((r.c||[]).length)} مشاركة من الطلاب</p></div>`)));
 const cats={};M.forEach(m=>{cats[m.t]=(cats[m.t]||0)+1});bl.push(h2('رسائل المتابعة'));bl.push(...table(['نوع الرسالة','العدد'],Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([t,c])=>[esc(t),A(c)]),14));
