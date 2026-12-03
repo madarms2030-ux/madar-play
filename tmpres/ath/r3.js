@@ -31,7 +31,7 @@ const P=[];D.ROOM.forEach(rm=>(rm.c||[]).forEach(c=>{if(same(c.n,name))P.push({.
 const solved=H.filter(h=>h.r),avg=solved.length?Math.round(solved.reduce((s,h)=>s+parseFloat(h.r[2]),0)/solved.length):0;
 const weeks=[...new Set(H.map(h=>h.w).concat(M.map(m=>wk(m.d))).concat(P.map(p=>wk(p.d||''))))].filter(w=>w>0).sort((a,b)=>a-b);
 const bl=[hdr('التقرير الفردي التراكمي — الرياضيات',esc(name)),meta([['الفصل',CN[cls]],['الفترة','من ٢٠ سبتمبر ٢٠٢٦'],['الواجبات المحلولة',`${A(solved.length)} من ${A(H.length)}`],['متوسط الدرجة',solved.length?A(avg)+'٪':'—']])];
-bl.push(blk(`<div class="meta"><div><b>رسائل وصلته</b><span>${A(M.length)}</span></div><div><b>ردود منه</b><span>${A(M.filter(m=>m.reply).length)}</span></div><div><b>مشاركات في غرف النقاش</b><span>${A(P.length)}</span></div></div>`));
+bl.push(blk(`<div class="meta"><div><b>رسائل وصلته</b><span>${A(M.length)}</span></div><div><b>مشاركات في غرف النقاش</b><span>${A(P.length)}</span></div></div>`));
 bl.push(h2('تطور المستوى أسبوعًا بأسبوع'));bl.push(...table(['الأسبوع','الفترة','واجبات مطلوبة','محلولة','متوسط الدرجة','مشاركات النقاش','رسائل'],weeks.map(w=>{const a=H.filter(h=>h.w===w),s=a.filter(h=>h.r);return [A(w),wrng(w),A(a.length),A(s.length),s.length?A(Math.round(s.reduce((x,h)=>x+parseFloat(h.r[2]),0)/s.length))+'٪':'—',A(P.filter(p=>wk(p.d||'')===w).length),A(M.filter(m=>wk(m.d)===w).length)]}),12));
 bl.push(h2('الواجبات والاختبارات'));bl.push(...table(['التاريخ','العنوان','الدرجة','النسبة','وقت الحل'],H.map(h=>[ds(h.pub),esc(h.title.replace(/^واجب: /,'')),h.r?A(h.r[1]):'لم يحل',h.r?A(h.r[2]):'—',h.r&&h.r[4]?A(h.r[4].slice(5,16).replace('-','/')):'—']),10));
 bl.push(h2('الرسائل المرسلة للطالب ولولي أمره'));if(!M.length)bl.push(blk('<div class="ch"><p>لا توجد رسائل مسجّلة.</p></div>'));
