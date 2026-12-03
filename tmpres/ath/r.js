@@ -30,7 +30,8 @@ SEC.filter(s=>o.f[s[0]]).map(s=>`<h2>${s[1]}</h2><div class="box">${clean(o.f[s[
 `<div class="sig"><div>معلم المادة<b>أ. محمود بيومي</b></div><div>المشرف الأكاديمي<b>د. وائل حجازي</b></div></div></div><div class="ft"><img src="${FT}"></div>`;
 const wrap=document.createElement('div');wrap.style.cssText='position:absolute;left:0;top:0;z-index:2147483647;width:794px;background:#fff';wrap.appendChild(el);document.body.appendChild(wrap);
 el.querySelectorAll('h2,.box,tr,.sig,.ft,li,p').forEach(x=>x.classList.add('nb'));
+const H=document.documentElement,od=H.getAttribute('dir'),bd=document.body.style.direction;H.setAttribute('dir','ltr');document.body.style.direction='ltr';
 const blob=await html2pdf().set({margin:[8,0,8,0],image:{type:'jpeg',quality:0.9},html2canvas:{scale:2,foreignObjectRendering:true,backgroundColor:'#ffffff',x:0,y:0,scrollX:0,scrollY:0,width:794,windowWidth:794},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css'],avoid:['tr','p','li','h2','.sig','.ft','.meta']}}).from(el).outputPdf('blob');
-wrap.remove();return blob},
+wrap.remove();if(od)H.setAttribute('dir',od);else H.removeAttribute('dir');document.body.style.direction=bd;return blob},
 async up(blob,name){const u=CKEDITOR.instances.post.config.filebrowserUploadUrl+'&CKEditor=post&CKEditorFuncNum=1&langCode=ar';const fd=new FormData();fd.append('upload',new File([blob],name,{type:'application/pdf'}));const j=await (await fetch(u,{method:'POST',body:fd})).json();return j.url}};
 })();
