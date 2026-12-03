@@ -42,7 +42,7 @@ const c=document.createElement('canvas');c.width=PW*2;c.height=PH*2;const x=c.ge
 if(p)pdf.addPage([PW,PH],'portrait');pdf.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',0,0,PW,PH)}
 return pdf.output('blob')}
 const SEC=[['description','الأهداف والتهيئة ونشاط الإحماء'],['lesson_vocabulary','مفردات الدرس'],['thinking_skills','إجراءات الدرس'],['pre_learning','التعلم القبلي وأنشطة الدرس'],['activities','الأنشطة الصفية والمهام'],['weekly_study_plan_comments','رسالة لولي الأمر']];
-window.ATH={init,render,chunks,AR,df,
+window.ATH={init,render,chunks,AR,df,logo:()=>L,
 async prep(o){await init();const meta=[['الصف',o.c+' الابتدائي'],['التاريخ',o.d.length?o.d.map(df).join(' / '):'—'],['الأسبوع',o.wk],['زمن الحصة','أونلاين — ٣٠ دقيقة']];
 const bl=[{html:`<div class="hd"><div><small>تحضير درس — الرياضيات</small><h1>${o.t}</h1></div><img src="${L}"/></div>`},{html:`<div class="blk"><div class="meta">${meta.map(m=>`<div><b>${m[0]}</b><span>${m[1]}</span></div>`).join('')}</div></div>`}];
 for(const [k,t] of SEC){if(!o.f[k])continue;bl.push({html:`<div class="blk"><h2><i></i>${t}</h2></div>`,keepNext:1});chunks(o.f[k]).forEach(c=>bl.push({html:`<div class="blk"><div class="ch">${c}</div></div>`}))}
