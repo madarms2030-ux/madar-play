@@ -18,7 +18,7 @@ const meta=m=>blk(`<div class="meta">${m.map(x=>`<div><b>${x[0]}</b><span>${x[1]
 const table=(head,rows,per=8)=>{const out=[];for(let i=0;i<rows.length;i+=per)out.push(blk(`<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.slice(i,i+per).map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`));return out};
 function data(){const SUB=LS('ath_sub')||[];const MSG=LS('ath_msg')||[];const ROOM=LS('ath_room')||[];
 const hw=SUB.map(h=>({g:h.g,kind:h.kind,pub:(h.dates||[])[0]||'',due:(h.dates||[])[1]||'',title:(h.rows&&h.rows[0]&&h.rows[0][3])||'',rows:h.rows||[]}));
-hw.forEach(h=>{if(!h.title)h.title=h.kind==='exams'?'اختبار':'واجب'});return {hw,MSG,ROOM}}
+hw.forEach(h=>{if(!h.title)h.title=h.kind==='exams'?'اختبار (لم يحلّه أحد بعد)':'واجب (لم يحلّه أحد بعد)'});return {hw,MSG,ROOM}}
 function student(cls,name){const D=data();const g=CG[cls];const nn=norm(name);const fn=name.split(' ')[0];
 const H=D.hw.filter(h=>h.g===g).sort((a,b)=>a.pub.localeCompare(b.pub)).map(h=>{const r=h.rows.find(r=>norm(r[0])===nn);return {...h,w:wk(h.pub),r}});
 const M=D.MSG.filter(m=>(m.to||[]).some(t=>norm(t)===nn)||(m.toP||[]).some(t=>norm(t)===nn)).sort((a,b)=>a.d.localeCompare(b.d));
