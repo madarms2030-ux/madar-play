@@ -25,7 +25,7 @@ function data(){const SUB=LS('ath_sub')||[];const MSG=LS('ath_msg')||[];const RO
 const hw=SUB.map(h=>({g:h.g,kind:h.kind,pub:(h.dates||[])[0]||'',due:(h.dates||[])[1]||'',title:(h.rows&&h.rows[0]&&h.rows[0][3])||'',rows:h.rows||[]}));
 hw.forEach(h=>{if(!h.title)h.title=h.kind==='exams'?'اختبار (لم يحلّه أحد بعد)':'واجب (لم يحلّه أحد بعد)'});return {hw,MSG,ROOM}}
 function student(cls,name){const D=data();const g=CG[cls];const nn=norm(name);const fn=name.split(' ')[0];
-const H=D.hw.filter(h=>h.g===g).sort((a,b)=>a.pub.localeCompare(b.pub)).map(h=>{const r=h.rows.find(r=>norm(r[0])===nn);return {...h,w:wk(h.pub),r}});
+const H=D.hw.filter(h=>h.g===g).sort((a,b)=>a.pub.localeCompare(b.pub)).map(h=>{const r=h.rows.find(r=>norm(r[0])===nn);return {...h,w:wk(h.pub),r}}).filter(h=>h.r||!/تعزيز المهارات/.test(h.title));
 const M=D.MSG.filter(m=>inMsg(m,name)).sort((a,b)=>a.d.localeCompare(b.d));
 const P=[];D.ROOM.forEach(rm=>(rm.c||[]).forEach(c=>{if(same(c.n,name))P.push({...c,room:rm.t})}));P.sort((a,b)=>(a.d||'').localeCompare(b.d||''));
 const solved=H.filter(h=>h.r),avg=solved.length?Math.round(solved.reduce((s,h)=>s+parseFloat(h.r[2]),0)/solved.length):0;
