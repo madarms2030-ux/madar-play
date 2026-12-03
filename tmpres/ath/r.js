@@ -21,16 +21,16 @@ const lk=document.createElement('link');lk.rel='stylesheet';lk.href='https://fon
 const css=await (await fetch('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap')).text();let ff=css;for(const u of [...new Set(css.match(/https:[^)]+\.woff2/g)||[])]){ff=ff.split(u).join(await toData(u))}window.__FF=ff;L=await toData(BASE+'logo-white.png');FT=await toData(BASE+'footer-bar.png');await document.fonts.load('700 16px Cairo');await document.fonts.load('400 16px Cairo')}
 const SEC=[['description','الأهداف والتهيئة ونشاط الإحماء'],['lesson_vocabulary','مفردات الدرس'],['thinking_skills','إجراءات الدرس'],['pre_learning','التعلم القبلي وأنشطة الدرس'],['activities','الأنشطة الصفية والمهام'],['weekly_study_plan_comments','رسالة لولي الأمر']];
 const clean=h=>h.replace(/\s(style|dir|border|cellpadding|cellspacing|width|align)="[^"]*"/g,'');
-window.ATH={async prep(o){await init();
+window.ATH={async prep(o){await init();window.scrollTo(0,0);
 const meta=[['الصف',o.c+' الابتدائي'],['التاريخ',o.d.map(df).join(' / ')],['الأسبوع',o.wk],['زمن الحصة','أونلاين — ٣٠ دقيقة']];
 const extra=(o.s&&o.s.length?`<h2>استراتيجيات التدريس</h2><div class="box tags">${o.s.map(x=>`<span>${x}</span>`).join('')}</div>`:'')+(o.a&&o.a.length?`<h2>الوسائل التعليمية</h2><div class="box tags">${o.a.map(x=>`<span>${x}</span>`).join('')}</div>`:'');
 const el=document.createElement('div');el.className='ap';
 el.innerHTML=`<style>${window.__FF}${CSS}</style><div class="hd"><div><small>تحضير درس — الرياضيات</small><h1>${o.t}</h1></div><img src="${L}"></div><div class="pg"><div class="meta">${meta.map(m=>`<div><b>${m[0]}</b><span>${m[1]}</span></div>`).join('')}</div>`+
 SEC.filter(s=>o.f[s[0]]).map(s=>`<h2>${s[1]}</h2><div class="box">${clean(o.f[s[0]])}</div>`).join('')+extra+
 `<div class="sig"><div>معلم المادة<b>أ. محمود بيومي</b></div><div>المشرف الأكاديمي<b>د. وائل حجازي</b></div></div></div><div class="ft"><img src="${FT}"></div>`;
-const wrap=document.createElement('div');wrap.style.cssText='position:fixed;left:-10000px;top:0';wrap.appendChild(el);document.body.appendChild(wrap);
+const wrap=document.createElement('div');wrap.style.cssText='position:absolute;left:0;top:0;z-index:2147483647;width:794px;background:#fff';wrap.appendChild(el);document.body.appendChild(wrap);
 el.querySelectorAll('h2,.box,tr,.sig,.ft,li,p').forEach(x=>x.classList.add('nb'));
-const blob=await html2pdf().set({margin:[8,0,8,0],image:{type:'jpeg',quality:0.9},html2canvas:{scale:2,foreignObjectRendering:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css'],avoid:['tr','p','li','h2','.sig','.ft','.meta']}}).from(el).outputPdf('blob');
+const blob=await html2pdf().set({margin:[8,0,8,0],image:{type:'jpeg',quality:0.9},html2canvas:{scale:2,foreignObjectRendering:true,backgroundColor:'#ffffff',x:0,y:0,scrollX:0,scrollY:0,width:794,windowWidth:794},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css'],avoid:['tr','p','li','h2','.sig','.ft','.meta']}}).from(el).outputPdf('blob');
 wrap.remove();return blob},
 async up(blob,name){const u=CKEDITOR.instances.post.config.filebrowserUploadUrl+'&CKEditor=post&CKEditorFuncNum=1&langCode=ar';const fd=new FormData();fd.append('upload',new File([blob],name,{type:'application/pdf'}));const j=await (await fetch(u,{method:'POST',body:fd})).json();return j.url}};
 })();
