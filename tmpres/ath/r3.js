@@ -21,8 +21,8 @@ const hdr=(kick,title)=>({html:`<div class="hd"><div><small>${kick}</small><h1>$
 const blk=h=>({html:`<div class="blk">${h}</div>`});const h2=t=>({html:`<div class="blk"><h2><i></i>${t}</h2></div>`,keepNext:1});
 const meta=m=>blk(`<div class="meta">${m.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`);
 const table=(head,rows,per=8)=>{const out=[];for(let i=0;i<rows.length;i+=per)out.push(blk(`<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.slice(i,i+per).map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`));return out};
-function data(){const SUB=LS('ath_sub')||[];const MSG=LS('ath_msg')||[];const ROOM=LS('ath_room')||[];
-const hw=SUB.map(h=>({g:h.g,kind:h.kind,pub:(h.dates||[])[0]||'',due:(h.dates||[])[1]||'',title:(h.rows&&h.rows[0]&&h.rows[0][3])||'',rows:h.rows||[]}));
+function data(){const SUB=LS('ath_sub')||[];const MSG=(m=>Array.isArray(m)?m:Object.values(m))(LS('ath_msg')||[]);const ROOM=(m=>Array.isArray(m)?m:Object.values(m))(LS('ath_room')||[]);
+const hw=(Array.isArray(SUB)?SUB:Object.values(SUB)).map(h=>({g:h.g,kind:h.kind,pub:(h.dates||[])[0]||((h.rows&&h.rows[0]&&h.rows[0][4])||''),due:(h.dates||[])[1]||'',title:h.title||(h.rows&&h.rows[0]&&h.rows[0][3])||'',rows:h.rows||[]}));
 hw.forEach(h=>{if(!h.title)h.title=h.kind==='exams'?'اختبار (لم يحلّه أحد بعد)':'واجب (لم يحلّه أحد بعد)'});return {hw,MSG,ROOM}}
 function student(cls,name){const D=data();const g=CG[cls];const nn=norm(name);const fn=name.split(' ')[0];
 const H=D.hw.filter(h=>h.g===g).sort((a,b)=>a.pub.localeCompare(b.pub)).map(h=>{const r=h.rows.find(r=>norm(r[0])===nn);return {...h,w:wk(h.pub),r}}).filter(h=>h.r||!/تعزيز المهارات/.test(h.title));
