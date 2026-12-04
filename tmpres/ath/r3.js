@@ -53,5 +53,22 @@ RM.forEach(r=>bl.push(blk(`<div class="ch"><p><b>${esc(r.t)}</b> — ${A(r.d.sli
 const cats={};M.forEach(m=>{cats[m.t]=(cats[m.t]||0)+1});bl.push(h2('رسائل المتابعة'));bl.push(...table(['نوع الرسالة','العدد'],Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([t,c])=>[esc(t),A(c)]),14));
 bl.push(blk(`<div class="sig"><div>معلم المادة<b>أ. محمود بيومي</b></div><div>المشرف الأكاديمي<b>د. وائل حجازي</b></div></div>`));
 return ATH.render(bl,true)}
-window.ATR={R,CN,student,weekly,data,wk};
+
+const SK={'2':q=>q<=4?'القيمة المنزلية حتى ١٠٠':q===5?'تقدير الكميات':q<=8?'مقارنة الأعداد وترتيبها':q<=10?'الأنماط':'حقائق الجمع وطرائقه',
+'3':q=>(q<=3||q===5)?'الأنماط العددية':q===4?'خطوات حل المسألة':q<=11?'القيمة المنزلية ضمن عشرات الألوف':q<=16?'مقارنة الأعداد وترتيبها':'التقريب',
+'4':q=>q<=7?'القيمة المنزلية ضمن الملايين':q===8?'خطوات حل المسألة':q<=10?'حل المسائل والاستدلال':q<=15?'مقارنة الأعداد وترتيبها':'التقريب'};
+function remedial(cls){const D=data();const g=CG[cls];const E=Object.values(LS('ath_exam1')||{}).filter(x=>x.g===g);const n=R[cls].length;
+const T=D.hw.filter(h=>h.g===g&&/تعزيز المهارات/.test(h.title));
+const rows=R[cls].map(nm=>{const k=norm(nm);const e=E.find(x=>norm(x.n)===k);const wr=e?e.qs.filter(q=>q.sc[0]<q.sc[1]).map(q=>q.q):null;const sc=e?e.qs.reduce((a,q)=>a+q.sc[0],0):null;const tot=e?e.qs.reduce((a,q)=>a+q.sc[1],0):null;
+ const sk={};(wr||[]).forEach(q=>{const k2=SK[g](q);(sk[k2]=sk[k2]||[]).push(q)});const tz=T.map(h=>h.rows.find(r=>norm(r[0])===k)).filter(Boolean);return {nm,e,wr,sc,tot,sk,tz}});
+const tested=rows.filter(r=>r.e);const skc={};tested.forEach(r=>Object.keys(r.sk).forEach(k=>skc[k]=(skc[k]||0)+1));
+const bl=[hdr('الخطة العلاجية — تحليل اختبار الفترة الأولى',`${CN[cls]} · الرياضيات`),meta([['عدد الطلاب',A(n)],['أدّوا الاختبار على كلاسيرا',A(tested.length)],['متوسط الدرجة',tested.length?A((tested.reduce((a,r)=>a+r.sc,0)/tested.length).toFixed(1))+' من '+A(tested[0].tot):'—'],['واجبات تعزيز المهارات المنشورة',A(T.length)]])];
+bl.push(h2('المهارات التي تحتاج دعمًا (على مستوى الفصل)'));
+bl.push(...table(['المهارة','عدد الطلاب الذين أخطؤوا فيها','النسبة'],Object.entries(skc).sort((a,b)=>b[1]-a[1]).map(([k,c])=>[esc(k),A(c)+' من '+A(tested.length),A(Math.round(c*100/tested.length))+'٪']),12));
+bl.push(h2('تحليل كل طالب والإجراء العلاجي'));
+bl.push(...table(['الطالب','الدرجة','الأسئلة التي أخطأ فيها','المهارات المستهدفة','واجبات التعزيز التي حلّها'],rows.map(r=>[esc(r.nm),r.e?A(r.sc)+' / '+A(r.tot):'لم يؤدِّ',r.wr?(r.wr.length?A(r.wr.join('، ')):'لا أخطاء'):'—',r.e?(Object.keys(r.sk).length?Object.entries(r.sk).map(([k,q])=>esc(k)).join('<br>'):'إثراء'):'يُختبر تعويضيًا',r.tz.length?A(r.tz.length)+' واجب · متوسط '+A(Math.round(r.tz.reduce((a,x)=>a+parseFloat(x[2]||0),0)/r.tz.length))+'٪':'—']),10));
+bl.push(h2('آلية التنفيذ'));bl.push(blk(`<div class="ch"><p>١) تحليل إجابات كل طالب في اختبار الفترة الأولى على كلاسيرا سؤالًا سؤالًا وربط كل سؤال بمهارته.</p><p>٢) إرسال «واجبات تعزيز المهارات» على كلاسيرا للطلاب المعنيين فقط (منشورة للطلاب المحددين) على جولتين، كل واجب يعالج مهارة.</p><p>٣) متابعة الحل ومراجعة الإجابة مع الطالب برسالة فردية، وإعادة الواجب عند الحاجة.</p><p>٤) الطالب الذي لا أخطاء لديه يُوجَّه لأنشطة إثرائية.</p></div>`));
+bl.push(blk(`<div class="sig"><div>معلم المادة<b>أ. محمود بيومي</b></div><div>المشرف الأكاديمي<b>د. وائل حجازي</b></div></div>`));
+return ATH.render(bl,true)}
+window.ATR={R,CN,student,weekly,remedial,data,wk};
 })();
