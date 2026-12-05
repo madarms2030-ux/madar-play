@@ -16,8 +16,8 @@ const css=`#athx{background:var(--bg)}#athx .xg{display:grid;gap:18px;grid-templ
 #athx .kp b{display:block;font:800 30px/1.1 Rubik,Almarai,sans-serif;color:var(--o)}#athx .kp small{color:var(--mute);font-size:13px}
 #athx .wn{display:flex;gap:8px;align-items:center;margin-bottom:6px}#athx .wn button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:4px 12px;cursor:pointer;font:inherit}
 #athx ul{margin:6px 0 0;padding-inline-start:20px}#athx li{margin:3px 0}
-#athx .ba{display:grid;grid-template-columns:90px 1fr;gap:6px 10px;align-items:center;margin:8px 0}
-#athx .bt{height:16px;border-radius:8px;background:var(--line);position:relative;overflow:hidden}#athx .bt i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:8px}
+#athx .xb{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;align-items:center;margin:8px 0}
+#athx .xt{border:0;padding:0;box-shadow:none;height:16px;border-radius:8px;background:var(--line);position:relative;overflow:hidden}#athx .xt i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:8px}
 #athx .lg{display:flex;gap:14px;font-size:13px;color:var(--mute)}#athx .lg span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;background:var(--c)}
 #athx .ch{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}#athx .ch span{font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--line)}
 #athx .ch .d{background:var(--g);color:#fff;border-color:var(--g)}#athx .ch .n{background:var(--o);color:#fff;border-color:var(--o)}
@@ -56,14 +56,12 @@ function before(){
   const av=(a,i)=>{const q=a.filter(r=>r[i]!=null);const d=q.reduce((x,r)=>x+r[1],0);return d?Math.round(q.reduce((x,r)=>x+r[i]*r[1],0)/d):null};
   h+=`<div class="lg"><span style="--c:#9fb3b3">قبل</span><span style="--c:var(--o)">بعد</span></div>`;
   for(const k of Object.keys(CN)){const d=wk[k]||[];const p=d.filter(r=>r[0]<8),q=d.filter(r=>r[0]>=8);const b=av(p,3),a=av(q,3);if(a==null)continue;
-   h+=`<div class="ba"><small>${CN[k]}</small><div><div class="bt" title="قبل"><i style="width:${b??0}%;background:#9fb3b3"></i></div><div class="bt" style="margin-top:4px" title="بعد"><i style="width:${a}%;background:var(--o)"></i></div></div></div>`;
+   h+=`<div class="xb"><small>${CN[k]}</small><div><div class="xt" title="قبل"><i style="width:${b??0}%;background:#9fb3b3"></i></div><div class="xt" style="margin-top:4px" title="بعد"><i style="width:${a}%;background:var(--o)"></i></div></div></div>`;
    h+=`<div style="text-align:end;margin-top:-6px;font-size:13px;color:var(--mute)">متوسط الدرجة: ${b==null?'—':A(b)+'٪'} ← <b style="color:var(--o)">${A(a)}٪</b></div>`}
  }catch(e){}
- try{if(typeof J!=='undefined'&&J.length){const num=s=>{const m=String(s).replace(/<[^>]+>/g,'').match(/([٠-٩\d]+)٪/);return m?+m[1].replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)):null};
-  const avg=s=>{const m=String(s).replace(/<[^>]+>/g,'').match(/بمتوسط\s*([٠-٩\d]+)٪/);return m?+m[1].replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)):null};
-  h+=`<h3 style="margin-top:14px;font-size:18px">الأولى بالرعاية</h3>`;
-  J.forEach((j,i)=>{const b=num(j[2][0]),a=avg(j[2][2]);if(b==null||a==null)return;const nm=window.ATHK?j[0]:'طالب '+A(i+1);
-   h+=`<div class="ba"><small>${esc(nm)} · ${esc(j[1])}</small><div><div class="bt"><i style="width:${b}%;background:#9fb3b3"></i></div><div class="bt" style="margin-top:4px"><i style="width:${a}%;background:var(--o)"></i></div></div></div><div style="text-align:end;margin-top:-6px;font-size:13px;color:var(--mute)">التشخيص ${A(b)}٪ ← متوسط الواجبات <b style="color:var(--o)">${A(a)}٪</b></div>`})}}catch(e){}
+ const JS=L.ba||[];if(JS.length){h+=`<h3 style="margin-top:14px;font-size:18px">الأولى بالرعاية</h3>`;
+  JS.forEach((j,i)=>{const nm=window.ATHK?j[0]:'طالب '+A(i+1);
+   h+=`<div class="xb"><small>${esc(nm)} · ${esc(j[1])}</small><div><div class="xt"><i style="width:${j[2]}%;background:#9fb3b3"></i></div><div class="xt" style="margin-top:4px"><i style="width:${j[3]}%;background:var(--o)"></i></div></div></div><div style="text-align:end;margin-top:-6px;font-size:13px;color:var(--mute)">التشخيص ${A(j[2])}٪ ← متوسط الواجبات <b style="color:var(--o)">${A(j[3])}٪</b></div>`})}
  el.innerHTML=h}
 /* ٣) تغطية المنهج */
 const COV=L.cov||[
