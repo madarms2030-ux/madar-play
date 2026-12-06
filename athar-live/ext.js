@@ -83,8 +83,27 @@ function honor(){
  if(!H.length){el.innerHTML='<h3>لوحة الشرف</h3><p class="note">تُحدَّث كل أسبوع.</p>';return}
  const first=n=>window.ATHK?n:String(n).split(/\s+/).slice(0,1).join(' ');
  el.innerHTML='<h3>لوحة الشرف</h3>'+H.slice(0,3).map(x=>`<p style="margin:8px 0 6px"><b>${esc(x.title)}</b> <small class="note">· الأسبوع ${A(x.w)}</small></p><div class="hn">${x.list.map(p=>`<div class="${p.k==='f'?'f':''}"><b>${p.k==='f'?'🏆 ':''}${esc(first(p.n))}</b><small>${esc(p.c)}${p.r?' · '+esc(p.r):''}</small></div>`).join('')}</div>`).join('')}
+
+/* ٦) تبويبات خفيفة */
+function tabs(){
+ if(document.getElementById('athtabs'))return;
+ const Q=s=>document.querySelector(s);
+ const T=[['home','نظرة سريعة',['header.hero','#athx']],['weeks','الأسابيع',['#weeks']],['imp','بالأرقام',['#imp']],['fol','المتابعة',['section.fol','#srep']],['std','الشواهد',['#std']],['kah','كاهوت',['#kah']],['me','عني',['section.prof']]];
+ const all=T.flatMap(t=>t[2]);
+ const st=document.createElement('style');st.textContent=`#athtabs{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+#athtabs .in{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;max-width:1200px;margin:auto;scrollbar-width:none}#athtabs .in::-webkit-scrollbar{display:none}
+#athtabs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font:600 15px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+#athtabs button.on{background:var(--g);color:#fff;border-color:var(--g)}.athhide{display:none!important}`;document.head.appendChild(st);
+ const bar=document.createElement('div');bar.id='athtabs';bar.innerHTML='<div class="in">'+T.map(t=>`<button type="button" data-tab="${t[0]}">${t[1]}</button>`).join('')+'</div>';
+ const first=Q('header.hero')||Q('#athx');first.parentNode.insertBefore(bar,first);
+ const show=id=>{const t=T.find(x=>x[0]===id)||T[0];all.forEach(s=>document.querySelectorAll(s).forEach(e=>e.classList.add('athhide')));t[2].forEach(s=>document.querySelectorAll(s).forEach(e=>e.classList.remove('athhide')));
+  bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t[0]));try{history.replaceState(null,'','#t='+t[0])}catch(e){}
+  window.scrollTo({top:0});setTimeout(()=>window.dispatchEvent(new Event('resize')),60)};
+ bar.addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)show(b.dataset.tab)});
+ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href').slice(1);const t=T.find(x=>x[2].some(s=>s==='#'+h));if(t){show(t[0]);setTimeout(()=>{const el=document.getElementById(h);el&&el.scrollIntoView({behavior:'smooth'})},80)}},true);
+ const m=location.hash.match(/t=(\w+)/);show(m?m[1]:'home');window.__athTab=show}
 /* ٥) الفيديو التعريفي */
 function intro(){if(!L.intro)return;document.getElementById('xvid').innerHTML=`<div class="xc" style="margin-bottom:18px"><h3>أثر في دقيقة</h3><video controls preload="metadata" playsinline src="${/^https?:/.test(L.intro)?L.intro:RAW+L.intro}"></video></div>`}
-function run(){section();try{harvest()}catch(e){}try{before()}catch(e){}try{cover()}catch(e){}try{honor()}catch(e){}try{intro()}catch(e){}}
+function run(){section();try{tabs()}catch(e){}try{harvest()}catch(e){}try{before()}catch(e){}try{cover()}catch(e){}try{honor()}catch(e){}try{intro()}catch(e){}}
 run();window.addEventListener('athunlock',()=>setTimeout(run,300));setTimeout(run,2500);
 })();
