@@ -212,7 +212,8 @@ a.btn{display:inline-block;text-decoration:none}
 .slp{position:fixed;inset:0;background:linear-gradient(#0b1030,#1b2559);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:50;gap:14px;padding:20px}.moon{font-size:96px;filter:drop-shadow(0 0 24px #f2e6a0);animation:zbob 4s ease-in-out infinite}.twk{font-size:26px;letter-spacing:8px;animation:twk 2.4s ease-in-out infinite}@keyframes twk{50%{opacity:.35}}
 .zoopen{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;align-items:flex-end;background:linear-gradient(#bfe8c9,#8fd09f);border-radius:22px;padding:16px;min-height:170px;margin-bottom:10px}.zoo{background:none;border:0;line-height:1;animation:zbob 2.4s ease-in-out infinite}@keyframes zbob{50%{transform:translateY(-10px)}}
 .prof{display:flex;gap:8px;margin:8px 0}.pb{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;border:3px solid var(--line);border-radius:18px;padding:8px 6px;font-family:inherit;font-weight:700;font-size:16px;color:var(--ink)}.pb.on{border-color:var(--g);background:var(--g);color:#fff;box-shadow:0 4px 0 var(--g2)}.pb .pe{font-size:24px}.pb small{opacity:.85;font-size:12px}
-</style>
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}.kb{border:0;border-radius:28px;min-height:150px;color:#fff;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 0 rgba(0,0,0,.22)}.kb:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.22)}.kb .ke{font-size:62px;line-height:1}.kb .kt{font-family:'Baloo Bhaijaan 2';font-size:30px;font-weight:700}.kb:first-child:nth-last-child(odd){grid-column:1/-1}.kidbig .btn{padding:16px 20px;font-size:21px;border-radius:20px}.kidbig .btn.sm{padding:11px 16px;font-size:18px}.kidbig .tab{padding:14px 12px;font-size:19px}.kidbig .opt{padding:18px 14px;font-size:24px}.kidbig .verse{padding:18px 14px}.kidbig .back{min-width:48px;min-height:48px;font-size:22px}
+[hidden]{display:none!important}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -232,7 +233,7 @@ const PID = (() => { let p = null; try { p = new URLSearchParams(location.search
 const KEY = PROFS[PID].key;
 function defaults() {
   return { name:PROFS[PID].n, pin:sharedPin(), fem:PROFS[PID].fem, rndCheer:false, pts:0, ay:{}, done:{}, sound:true, streak:0, last:'',
-    every:30, gd:0, openAll:false, thr:60, voice:true, cheer:{}, cheerK:{}, rec:'husary', giftClip:-1, stageClip:-1, retryClip:-1, clipOff:{}, clipInit:0, shop:[{id:1,e:'🎮',n:'لعبة صغيرة',c:30,st:0},{id:2,e:'🧩',n:'لعبة تركيب',c:60,st:0},{id:3,e:'🚗',n:'سيارات',c:90,st:0},{id:4,e:'🎁',n:'لعبة كبيرة',c:150,st:0}], shopNext:5, lant:[], compStage:0, avId:0,
+    every:30, gd:0, kid:true, openAll:false, thr:60, voice:true, cheer:{}, cheerK:{}, rec:'husary', giftClip:-1, stageClip:-1, retryClip:-1, clipOff:{}, clipInit:0, shop:[{id:1,e:'🎮',n:'لعبة صغيرة',c:30,st:0},{id:2,e:'🧩',n:'لعبة تركيب',c:60,st:0},{id:3,e:'🚗',n:'سيارات',c:90,st:0},{id:4,e:'🎁',n:'لعبة كبيرة',c:150,st:0}], shopNext:5, lant:[], compStage:0, avId:0,
     daily:{date:'', once:{}}, log:[], hist:{}, hard:{}, rv:{date:'', ids:[], got:{}}, revAt:{}, bkAt:0, nqc:0, spinDay:'', iosTip:0, speed:{}, pzn:0, rvc:{}, stSeen:{}, moda:{n:'مودة', h:{}}, famGoal:40, famPrize:'🍦 خروجة آيس كريم', rit:'' };
 }
 let S = (function () {
@@ -473,8 +474,12 @@ function homeView() {
   <div class="hero">${AVURL ? '<span class="heroav" style="height:auto">' + avImg(112) + '</span>' : S.fem ? '<img class="heroav" src="img/moda.png" alt="" onerror="this.outerHTML=\'<div class=heroav style=font-size:100px;line-height:1;height:auto>👧</div>\'">' : '<img class="heroav" src="img/azooz.png" alt="" onerror="this.remove()">'}<div class="hi">أهلًا يا بطل</div><div class="name">${esc(S.name)}</div>
   <div class="bigpts"><b id="bigp">${nf(S.pts)}</b><span>نقطة ⭐</span></div>
   <div><span class="lvl">${level()}</span><span class="lvl">🏅 ${nf(doneN)} من ${nf(ORDER.length)} سورة</span>${S.streak > 1 ? `<span class="lvl">🔥 ${nf(S.streak)} أيام</span>` : ''}</div>${goal}</div>
-  ${banner}<div class="qrow"><button class="btn" data-act="toshop">🛍️ المتجر</button><button class="btn ghost" data-act="toalbum">📒 الألبوم</button></div><div class="qrow"><button class="btn" style="background:var(--sky);box-shadow:0 5px 0 #1f7cae" data-act="tohub">🎲 العب وتعلّم</button></div>${installHtml()}${revHtml()}${spinHtml()}${compHtml()}${lantHtml()}${curCard}
-  <div class="sec">خريطة الرحلة 🗺️ (من تحت لفوق)</div>${mapHtml()}`;
+  ${banner}${S.kid !== false && !V.more ? kidHtml(cur) : ''}<div class="qrow" ${S.kid !== false && !V.more ? 'hidden' : ''}><button class="btn" data-act="toshop">🛍️ المتجر</button><button class="btn ghost" data-act="toalbum">📒 الألبوم</button></div><div class="qrow" ${S.kid !== false && !V.more ? 'hidden' : ''}><button class="btn" style="background:var(--sky);box-shadow:0 5px 0 #1f7cae" data-act="tohub">🎲 العب وتعلّم</button></div>${S.kid !== false && !V.more ? '' : installHtml() + revHtml() + spinHtml() + compHtml() + lantHtml() + curCard}
+  ${S.kid !== false && !V.more ? '<button class="btn ghost block" style="margin:14px 0" data-act="more">🗺️ كل السور والمزيد</button>' : '<button class="btn ghost block" style="margin:10px 0" data-act="less">⬆️ رجوع للبسيط</button>' + '<div class="sec">خريطة الرحلة 🗺️ (من تحت لفوق)</div>' + mapHtml()}`;
+}
+function kidHtml(cur) {
+  const big = (c, e, t, a, x) => `<button class="kb" style="background:${c}" data-act="${a}" ${x || ''}><span class="ke">${e}</span><span class="kt">${t}</span></button>`;
+  return `<div class="kgrid">${cur ? big('var(--g)', '📖', 'احفظ', 'surah', 'data-id="' + cur + '"') : ''}${big('var(--sky)', '🎲', 'العب', 'tohub')}${big('var(--gold)', '🎁', 'هداياي', 'toshop')}${big('#8e6bd1', '📒', 'ألبومي', 'toalbum')}</div>`;
 }
 function surahView() {
   const s = BY[V.sid], m = memCount(s.id), done = S.done[s.id];
@@ -546,6 +551,7 @@ function parentView() {
   <label class="small" style="display:block;margin-bottom:4px"><input type="checkbox" id="pvoice" ${S.voice ? 'checked' : ''}> أصوات التشجيع (أحسنت يا بطل…)</label>
   <label class="small" style="display:block;margin-bottom:4px"><input type="checkbox" id="prnd" ${S.rndCheer ? 'checked' : ''}> تشجيع عشوائي بعد الإنجازات (قد يتداخل مع القراءة)</label>
   <label class="small" style="display:block;margin-bottom:4px"><input type="checkbox" id="psnd" ${S.sound ? 'checked' : ''}> الأصوات</label>
+  <label class="small" style="display:block;margin-bottom:4px"><input type="checkbox" id="pkid" ${S.kid !== false ? 'checked' : ''}> الوضع المبسّط للطفل (أزرار كبيرة وصفحة رئيسية بسيطة)</label>
   <label class="small" style="display:block"><input type="checkbox" id="pall" ${S.openAll ? 'checked' : ''}> فتح كل المراحل (بدون ترتيب)</label>
   <button class="btn block" style="margin-top:8px" data-act="psave">حفظ الإعدادات</button></div>
   <div class="card"><h3>📷 صورة ${esc(S.name)}</h3><p class="small" style="margin:4px 0 8px">تُحفظ على هذا الجهاز فقط ولا تُرفع للموقع.</p><div class="row2"><label class="btn sm">اختيار صورة<input type="file" id="avf" accept="image/*" hidden></label><button class="btn ghost sm" data-act="avclear">إزالة</button></div></div>
@@ -815,6 +821,7 @@ function micPassed() {
 /* ---------- render ---------- */
 let curAudio = null;
 function render() {
+  document.body.classList.toggle('kidbig', S.kid !== false);
   if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; }
   const a = $('#app');
   stopRec();
@@ -1121,6 +1128,8 @@ document.addEventListener('click', async e => {
     case 'echo': V.v = 'echo'; V.echo = null; render(); echoRun(V.sid); break;
     case 'echostop': stopRec(); V.v = 'surah'; render(); break;
     case 'backsurah': stopRec(); V.v = 'surah'; render(); break;
+    case 'more': V.more = true; render(); break;
+    case 'less': V.more = false; render(); break;
     case 'toshop': $('#layer').innerHTML = ''; V.v = 'shop'; V.shopEdit = false; render(); break;
     case 'toalbum': V.v = 'album'; render(); break;
     case 'comp': case 'sticker': el.classList.remove('jump'); void el.offsetWidth; el.classList.add('jump'); cheer(); break;
@@ -1205,7 +1214,7 @@ document.addEventListener('click', async e => {
     case 'delaud': if (await askPin()) { await delAudio('s' + V.sid); render(); } break;
     case 'give': if (await askPin('بابا: تأكيد تسليم الهدية')) { S.gd = Math.min(S.gd + 1, Math.floor(S.pts / S.every)); save(); celebrate('🎉', 'استمتع بهديتك!', 'كمّل الحفظ يا بطل، والهدية الجاية قريبة'); } break;
     case 'parent': if (await askPin()) { V.v = 'parent'; render(); } break;
-    case 'psave': S.rndCheer = $('#prnd').checked; S.name = $('#pname').value.trim() || PROFS[PID].n; S.pin = $('#ppin').value.trim() || '1234'; { const ev = Math.max(1, Math.floor(+$('#pevery').value) || 30); if (ev !== S.every) { S.gd = Math.min(S.gd, Math.floor(S.pts / ev)); S.every = ev; } } S.thr = Math.max(30, Math.min(95, Math.floor(+$('#pthr').value) || 60)); S.voice = $('#pvoice').checked; S.rec = $('#prec').value; S.sound = $('#psnd').checked; S.openAll = $('#pall').checked; save(); toast('تم الحفظ ✔'); render(); break;
+    case 'psave': S.kid = $('#pkid').checked; S.rndCheer = $('#prnd').checked; S.name = $('#pname').value.trim() || PROFS[PID].n; S.pin = $('#ppin').value.trim() || '1234'; { const ev = Math.max(1, Math.floor(+$('#pevery').value) || 30); if (ev !== S.every) { S.gd = Math.min(S.gd, Math.floor(S.pts / ev)); S.every = ev; } } S.thr = Math.max(30, Math.min(95, Math.floor(+$('#pthr').value) || 60)); S.voice = $('#pvoice').checked; S.rec = $('#prec').value; S.sound = $('#psnd').checked; S.openAll = $('#pall').checked; save(); toast('تم الحفظ ✔'); render(); break;
     case 'recgo': recStart(+d.i); break;
     case 'recstop': if (mr) try { mr.stop(); } catch (er) {} break;
     case 'recplay': { const b = await getAudio('cheer' + d.i); if (b) new Audio(URL.createObjectURL(b)).play().catch(() => {}); break; }
