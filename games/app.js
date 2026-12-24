@@ -72,7 +72,7 @@ const JC=(()=>{const K=new Uint32Array(64),H0=new Uint32Array(8);let n=0;for(let
  return{pb,ctr}})();
 async function fj(u){let r;try{r=await fetch(u)}catch(e){throw Error('net')}if(!r.ok)throw Error('net');return r.json()}
 /* كود الهدية يفتح ملفًا صغيرًا، وكود الملزمة يفتح كل أسئلتها */
-async function unlock(id,code){try{return await open1(await fj('gift/'+id+'.json'),code)}catch(e){if(e.message!=='code')throw e}return open1(await fj('data/'+id+'.json'),code)}
+async function unlock(id,code){try{return await open1(await fj('gift/'+id+'.json?v=ffad1d36'),code)}catch(e){if(e.message!=='code')throw e}return open1(await fj('data/'+id+'.json?v=ffad1d36'),code)}
 async function open1(E,code){const te=new TextEncoder(),C=window.crypto&&crypto.subtle,td=new TextDecoder();
  if(!C){const raw=await JC.pb(te.encode(code),te.encode('madar:'+E.id),E.i,48),n=E.k[hx(raw.slice(0,16))];if(!n)throw Error('code');return JSON.parse(td.decode(JC.ctr(JC.ctr(raw.slice(16),ub(n[0]),ub(n[1])),ub(E.v),ub(E.c))))}
  const km=await C.importKey('raw',te.encode(code),'PBKDF2',false,['deriveBits']),raw=await C.deriveBits({name:'PBKDF2',salt:te.encode('madar:'+E.id),iterations:E.i,hash:'SHA-256'},km,384),n=E.k[hx(raw.slice(0,16))];if(!n)throw Error('code');
