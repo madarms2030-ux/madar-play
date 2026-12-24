@@ -361,6 +361,9 @@ function setup(k){const d=DEMO.find(x=>x[0]===k),g=GAMES.find(x=>x.id===d[2]),te
 $('.lib').onclick=e=>{const b=e.target.closest('.tile');if(!b)return;audio();S.tap();setup(b.dataset.k)};
 $('.cta').onclick=()=>{audio();S.tap();$('.lib').scrollIntoView({behavior:'smooth',block:'start'})};
 $('.hero>img').src=A.hero||'';$('.mo img').src=A.s_win||'';
+/* مصدر الزيارة: ‎?s=wa‎ ينتقل لكل روابط المتجر داخل الصفحة ونهاية اللعبة */
+const SRC=(new URLSearchParams(location.search).get('s')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,20);
+if(SRC){const f=a=>a.href='https://madar-book.com/?utm_source='+SRC+'&utm_medium=games&utm_campaign=try';$$('a[href*="madar-book.com"]').forEach(f);['pointerdown','click'].forEach(v=>document.addEventListener(v,e=>{const a=e.target.closest&&e.target.closest('a[href*="madar-book.com"]');if(a)f(a)},true))}
 
 let WARM=0;document.addEventListener('click',()=>{if(WARM++||!AC)return void(AC||(WARM=0));(async()=>{for(const k of Object.keys(SND).filter(k=>k[1]!=='_'||k[0]!=='m'))await buf(k).catch(()=>{delete BUF[k]})})()});
 
